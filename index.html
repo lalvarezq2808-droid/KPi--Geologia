@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>KPI GEOLOGIA v1</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="KPI GEOLOGIA">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{--bg:#eceeed;--card:#fff;--ink:#1d2428;--mut:#66727a;--line:#d3d9dc;--acc:#0e6b73;--acc2:#e0a526;--bad:#b3392b;--ok:#2f7d4f;--hd:#1f2a30}
+@media (prefers-color-scheme:dark){:root{--bg:#14191c;--card:#1d252a;--ink:#e8eced;--mut:#93a0a7;--line:#33414a;--acc:#4fc0c9;--acc2:#e0a526;--bad:#e8725f;--ok:#5cc28a;--hd:#0d1113}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0;position:sticky;top:0;z-index:5}
+h1{font:700 22px 'Barlow Condensed',sans-serif;margin:0 0 8px;letter-spacing:.3px}
+nav{display:flex;gap:4px}
+nav button{flex:1;background:none;border:0;color:#aab7bd;font:600 13.5px Barlow,sans-serif;padding:10px 2px;white-space:nowrap;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:var(--acc2)}
+main{padding:14px 14px calc(30px + env(safe-area-inset-bottom,0px));max-width:900px;margin:auto}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+h2{font:700 19px 'Barlow Condensed',sans-serif;margin:0 0 10px}
+h3{font:700 16px 'Barlow Condensed',sans-serif;margin:14px 0 6px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:11px;min-width:0}
+input[readonly]{opacity:.8}
+button{cursor:pointer}
+button.p{background:var(--acc);color:#fff;border:0;border-radius:4px;font:700 16px Barlow,sans-serif;padding:13px 16px;width:100%;margin-top:14px}
+button.s{background:none;border:1px solid var(--line);color:var(--ink);border-radius:4px;font:600 14px Barlow,sans-serif;padding:9px 12px;margin:4px 4px 0 0}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:14px}
+.chip b{cursor:pointer;margin-left:6px;color:var(--bad)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+th{font-weight:600;color:var(--mut);font-size:12px;vertical-align:bottom}
+td.l,th.l{text-align:left}
+td.act{white-space:nowrap}
+td.act button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:4px 8px;margin-left:4px;font-size:14px}
+.mut{color:var(--mut);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--hd);color:#fff;padding:10px 18px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+pre{background:var(--bg);padding:10px;border-radius:4px;overflow:auto;font-size:11px;max-height:320px}
+canvas{display:block;width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.tile{background:var(--bg);border-radius:4px;padding:10px}
+.tile b{display:block;font:700 24px 'Barlow Condensed',sans-serif}
+.tile span{font-size:12px;color:var(--mut)}
+.edit{border-color:var(--acc2);box-shadow:0 0 0 2px var(--acc2) inset}
+.badge{display:inline-block;background:var(--acc2);color:#1d2428;border-radius:3px;font-size:12px;font-weight:700;padding:1px 6px;margin-left:6px;vertical-align:middle}
+td.ok{color:var(--ok);font-weight:700}td.mid{color:var(--acc2);font-weight:700}td.low{color:var(--bad);font-weight:700}
+.kl{display:grid;grid-template-columns:1fr 150px 34px;gap:6px;align-items:center;margin:5px 0}
+.kl span{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.kl select{padding:7px}
+.kl b{color:var(--bad);cursor:pointer;text-align:center;font-size:18px}
+dialog{border:0;border-radius:8px;padding:0;max-width:440px;width:92vw;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{padding:16px}
+dialog .sum{background:var(--bg);border-radius:4px;padding:10px;font-size:15px}
+dialog .sum div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line)}
+dialog .sum div:last-child{border:0}
+dialog .sum div span:first-child{color:var(--mut)}
+dialog .sum div span:last-child{text-align:right;font-weight:600}
+.hide{display:none!important}
+h1 .logo{width:30px;height:30px;vertical-align:-8px;margin-right:8px}
+h1 small{font:600 12px Barlow,sans-serif;color:#aab7bd;margin-left:4px}
+.alert{background:#fff4dc;color:#5a3d00;border:1px solid #e0a526;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:14px}
+.alert b{display:block;margin-bottom:4px}
+@media (prefers-color-scheme:dark){.alert{background:#3a2e12;color:#f5dfa8}}
+.fbtn{display:inline-block;background:none;border:1px solid var(--line);color:var(--ink);border-radius:4px;font:600 14px Barlow,sans-serif;padding:9px 12px;margin:4px 4px 0 0;cursor:pointer}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.thumbs div{position:relative}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block}
+.thumbs b{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;font-size:13px;cursor:pointer}
+.gal img{width:100%;border-radius:4px;margin-bottom:8px}
+.gal a{display:block;margin:6px 0;color:var(--acc)}
+.cst{flex:0 0 auto!important;font-size:12px;color:#aab7bd;margin-bottom:8px;text-align:right}
+</style>
+</head>
+<body>
+<header><div class="row" style="align-items:center"><h1><img src="logo-white.png" alt="" class="logo" onerror="this.remove()">KPI GEOLOGIA <small>v1</small></h1><span id="cst" class="cst" role="button" tabindex="0" style="cursor:pointer"></span></div>
+<nav><button data-t="reg" class="on">Registrar</button><button data-t="res">Rendimiento🔒</button><button data-t="dat">Datos</button><button data-t="nub">Nube🔒</button></nav></header>
+<main>
+<section id="reg" class="on">
+ <div id="alertMe" class="alert hide"></div>
+ <div class="card" id="fcard"><h2 id="ftit">Nuevo registro</h2>
+  <label>Persona</label><select id="rp"></select>
+  <label>Sondaje</label><select id="rs"></select>
+  <label>KPI / actividad</label><select id="rk"></select>
+  <div class="row">
+   <div><label>Fecha</label><input id="rf" type="date"></div>
+   <div><label>Hora inicio</label><input id="rhi" type="time"></div>
+   <div><label>Hora fin</label><input id="rhf" type="time"></div>
+  </div>
+  <div id="gT" class="row">
+   <div><label>Desde (m)</label><input id="rd" type="number" inputmode="decimal" min="0" step="any"></div>
+   <div><label>Hasta (m)</label><input id="rh" type="number" inputmode="decimal" min="0" step="any"></div>
+   <div><label>Metros</label><input id="rm" readonly tabindex="-1"></div>
+  </div>
+  <div id="gQ"><label id="rql">Cantidad</label><input id="rq" type="number" inputmode="decimal" min="0" step="any"></div>
+  <div id="gB" class="row">
+   <div><label>Box inicio</label><input id="rbi" type="number" inputmode="numeric" min="0" step="1"></div>
+   <div><label>Box final</label><input id="rbf" type="number" inputmode="numeric" min="0" step="1"></div>
+  </div>
+  <label>Nota (opcional)</label><input id="rn">
+  <label>Fotos de las cajas (opcional)</label>
+  <label class="fbtn">📷 Cámara<input id="rfc" type="file" accept="image/*" capture="environment" class="hide"></label><label class="fbtn">🖼 Galería<input id="rfg" type="file" accept="image/*" multiple class="hide"></label>
+  <div class="mut" id="fotoInfo"></div>
+  <div class="thumbs" id="thumbs"></div>
+  <button class="p" id="sv">Guardar registro</button>
+  <button class="s hide" id="cx" style="width:100%;margin-top:8px">Cancelar edición</button>
+  <div class="mut" id="rc" style="margin-top:8px"></div>
+ </div>
+ <div class="card"><h2>SSO del día</h2>
+  <div class="row"><div><label>Fecha</label><input id="sf" type="date"></div><div><label>Responsable</label><select id="sr"></select></div></div>
+  <label>Tema del día</label><input id="st" placeholder="Ej. Inspección de herramientas manuales">
+  <button class="s" id="ss" style="margin-top:10px">Guardar tema</button>
+  <div class="mut" id="sinfo" style="margin-top:8px"></div>
+ </div>
+ <div class="card"><div class="row" style="align-items:end"><h2 style="margin:0" id="lTit">Registros</h2><select id="lv" style="flex:0 0 160px"><option value="w">Esta semana</option><option value="d">Hoy</option><option value="a">Todos</option></select></div>
+  <div class="wrap" style="margin-top:10px"><table id="last"></table></div></div>
+</section>
+
+<section id="res">
+ <div class="card lockCard"><h2>Acceso restringido</h2>
+  <p class="mut" style="margin-top:0">Rendimiento es solo para el supervisor. Ingresa el código de acceso.</p>
+  <div class="row"><input class="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="Código"><button class="p pinGo" style="flex:0 0 100px;margin:0">Entrar</button></div>
+ </div>
+ <div class="lockIn hide">
+ <div class="card">
+  <div class="row"><div><label>Sondaje</label><select id="fs"></select></div><div><label>Persona</label><select id="fp"></select></div></div>
+  <div class="row"><div><label>Desde</label><input id="fd" type="date"></div><div><label>Hasta</label><input id="fh" type="date"></div><div><label>Unidad de los gráficos</label><select id="fu"><option value="m">Metros</option><option value="cajas">Cajas</option><option value="muestras">Muestras</option><option value="horas">Horas</option></select></div></div>
+  <button class="s" id="fclr">Limpiar filtros</button>
+ </div>
+ <div class="card"><h2>Resumen</h2><div class="tiles" id="tiles"></div></div>
+ <div class="card"><h2>Alertas de ritmo (semana actual)</h2><div id="alertAll"></div></div>
+ <div class="card"><h2>Avance vs meta</h2>
+  <div class="row"><div style="flex:0 0 110px"><label>Periodo</label><select id="mper"><option value="s">Semanal</option><option value="d">Diario</option></select></div>
+   <div id="mwB"><label>Semana (jueves a miércoles)</label><select id="mw"></select></div><div id="mdB" class="hide"><label>Día</label><input id="mdd" type="date"></div></div>
+  <label>Actividad</label><select id="mk"></select>
+  <canvas id="cMeta" style="margin-top:12px"></canvas>
+  <h3 id="metaH">Todas las actividades con meta, por persona</h3>
+  <div class="wrap"><table id="metaT"></table></div>
+  <div class="mut" style="margin-top:6px" id="metaN"></div>
+ </div>
+ <div class="card"><h2 id="tPer">Por persona</h2><canvas id="cPer"></canvas></div>
+ <div class="card"><h2 id="tDia">Avance por día</h2><canvas id="cDia"></canvas></div>
+ <div class="card"><h2 id="tSem">Avance por semana</h2><canvas id="cSem"></canvas></div>
+ <div class="card"><h2 id="tKpi">Por actividad</h2><canvas id="cKpi"></canvas></div>
+ <div class="card"><h2 id="tSon">Por sondaje</h2><canvas id="cSon"></canvas></div>
+ <div class="card"><h2>Persona × KPI</h2><div class="wrap"><table id="mx"></table></div></div>
+ <div class="card"><h2>Sondaje × KPI</h2><div class="wrap"><table id="mxs"></table></div></div>
+ <div class="card"><h2 id="tPD">Persona × día</h2><div class="wrap"><table id="mpd"></table></div></div>
+ <div class="card"><h2 id="tPS">Persona × semana</h2><div class="wrap"><table id="mps"></table></div></div>
+ </div>
+</section>
+
+<section id="dat">
+ <div class="card"><h2>Este teléfono es de</h2>
+  <p class="mut" style="margin-top:0">Si eliges a una persona, en este teléfono solo se registra a su nombre y solo ve sus registros. Para cambiarlo después se pide el código.</p>
+  <select id="me"></select>
+ </div>
+ <div class="card"><h2>Personal</h2>
+  <p class="mut" style="margin-top:0">Elige de la lista predeterminada a quien trabaja contigo. La lista la administra el supervisor en Nube.</p>
+  <div class="row"><select id="npl"></select><button class="s" id="ap" style="flex:0 0 90px;margin:0">Agregar</button></div>
+  <button class="s" id="apall">Agregar a todos</button>
+  <div class="chips" id="lp"></div></div>
+ <div class="card"><h2>Sondajes</h2>
+  <div class="row"><select id="nsp" style="flex:0 0 110px"></select><input id="nsn" placeholder="Número, ej. 26001" inputmode="numeric"><button class="s" id="as" style="flex:0 0 90px;margin:0">Agregar</button></div>
+  <div class="chips" id="ls"></div></div>
+</section>
+
+<section id="nub">
+ <div class="card lockCard"><h2>Acceso restringido</h2>
+  <p class="mut" style="margin-top:0">Esta sección es solo para el supervisor. Ingresa el código de acceso.</p>
+  <div class="row"><input class="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="Código"><button class="p pinGo" style="flex:0 0 100px;margin:0">Entrar</button></div>
+ </div>
+ <div class="lockIn hide">
+ <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Excel y correo</h2><button class="s" id="lockB" style="flex:0 0 auto;margin:0">🔒 Bloquear</button></div>
+  <p class="mut">Exporta todos los registros. El Dashboard trae gráficos y tablas; el Reporte diario trae una hoja por día con el formato "Weekly activity plan".</p>
+  <button class="p" id="share" style="margin-top:0">Compartir los dos Excel (correo, WhatsApp, Drive)</button>
+  <button class="s" id="xd">Descargar Dashboard</button><button class="s" id="xr">Descargar Reporte diario</button>
+  <h3>Correos para los reportes</h3>
+  <div class="row"><input id="nm" type="email" placeholder="correo@ejemplo.com"><button class="s" id="am" style="flex:0 0 90px;margin:0">Agregar</button></div>
+  <div class="chips" id="lm"></div>
+ </div>
+ <div class="card"><h2>Lista predeterminada de personal</h2>
+  <p class="mut" style="margin-top:0">Nombres completos. Esta lista es la que el personal ve para elegir en Datos.</p>
+  <div class="row"><input id="nr" placeholder="Nombre completo"><button class="s" id="ar" style="flex:0 0 90px;margin:0">Agregar</button></div>
+  <div class="chips" id="lr"></div></div>
+ <div class="card"><h2>KPI / actividades</h2>
+  <p class="mut" style="margin-top:0">Toca un nombre para renombrarlo. El tipo define qué campos se piden al registrar.</p>
+  <div id="kl"></div>
+  <div class="row" style="margin-top:10px"><input id="nk" placeholder="Nueva actividad"><select id="nkt" style="flex:0 0 150px"></select><button class="s" id="ak" style="flex:0 0 90px;margin:0">Agregar</button></div>
+  <button class="s" id="kdef" style="margin-top:10px">Restaurar lista original</button>
+ </div>
+ <div class="card"><h2>Metas por actividad</h2>
+  <p class="mut" style="margin-top:0">Meta por persona en la unidad de cada actividad. La semana va de jueves a miércoles. Deja 0 si no tiene meta.</p>
+  <div class="wrap"><table id="mt"></table></div>
+  <button class="p" id="smeta">Guardar metas</button>
+ </div>
+ <div class="card"><h2>Nube (Google Sheets) y correo automático</h2>
+  <p class="mut" style="margin-top:0">Cada registro se guarda en el teléfono y se envía al momento a tu hoja de Google Sheets. Al abrir la app, se descargan los registros, el personal, los sondajes, las actividades y las metas desde la nube, así nada se pierde aunque se borre el teléfono.</p>
+  <p class="mut">Hoja: <a href="https://docs.google.com/spreadsheets/d/1005ay9El35-pgjZYZYmuOE49pjOOq_fLk8ul4mlcZIU/edit" target="_blank" rel="noopener">abrir Google Sheet</a></p>
+  <label>URL de la aplicación web (termina en /exec)</label><input id="wh" placeholder="https://script.google.com/macros/s/.../exec">
+  <button class="s" id="swh">Guardar URL</button><button class="s" id="sync">Enviar pendientes</button><button class="s" id="mail">Enviar Excel por correo</button>
+  <h3>Avisos automáticos por correo</h3>
+  <p class="mut" style="margin-top:0">La hoja envía sola, a los correos de la lista: el <b>aviso de ritmo</b> cada domingo a las 6 p. m. (mitad de la semana jueves–miércoles) con quién va por debajo de su meta, y el <b>reporte mensual</b> el día 1 de cada mes a las 7 a. m. con el Excel del mes anterior.</p>
+  <button class="s" id="tAv">Probar aviso de ritmo ahora</button><button class="s" id="tMe">Probar reporte mensual ahora</button>
+  <div class="mut" id="pend" style="margin-top:8px"></div>
+  <details style="margin-top:12px"><summary>Cómo configurar la hoja en la nube</summary>
+   <ol class="mut">
+    <li>Abre tu hoja de Google Sheets (el enlace de arriba).</li>
+    <li>Ve a Extensiones &gt; Apps Script, borra todo y pega el código de abajo. Guarda.</li>
+    <li>Elige la función <b>crearResumen</b>, presiona Ejecutar y autoriza los permisos.</li>
+    <li>Ve a Implementar &gt; Nueva implementación &gt; Aplicación web. Ejecutar como: Yo. Acceso: Cualquier persona.</li>
+    <li>Copia la URL que termina en /exec y pégala arriba.</li>
+   </ol>
+   <button class="s" id="cpgs">Copiar código</button>
+   <pre id="gsv"></pre>
+  </details>
+ </div>
+ <div class="card"><h2>Código de acceso</h2>
+  <p class="mut" style="margin-top:0">Para cambiar el código de acceso se necesita el código maestro.</p>
+  <label>Código maestro</label><input id="mpin" type="password" inputmode="numeric" autocomplete="off">
+  <label>Nuevo código de acceso</label><input id="npin" type="password" inputmode="numeric" autocomplete="off">
+  <button class="s" id="spin" style="margin-top:10px">Cambiar código</button>
+ </div>
+ <div class="card"><h2>Respaldo</h2>
+  <p class="mut" style="margin-top:0">Guarda una copia de todo (personal, sondajes, KPI, metas y registros) para pasarla a otro teléfono.</p>
+  <button class="s" id="bk">Descargar respaldo</button><button class="s" id="rsb">Restaurar respaldo</button>
+  <input type="file" id="rsf" accept=".json,application/json" class="hide">
+ </div>
+ </div>
+</section>
+</main>
+<dialog id="gal"><form method="dialog"><h2>Fotos del registro</h2><div class="gal" id="galB"></div><button class="p" value="ok">Cerrar</button></form></dialog>
+<dialog id="dlg"><form method="dialog"><h2 id="dlgT"></h2><div id="dlgB"></div>
+ <div class="row" style="margin-top:14px"><button class="s" value="no" style="margin:0">Cancelar</button><button class="p" value="ok" id="dlgOk" style="margin:0">Confirmar</button></div></form></dialog>
+<div class="toast" id="tt"></div>
+<script type="text/plain" id="gs">// KPI GEOLOGIA — receptor en Google Sheets (guarda, devuelve los datos y envía correos)
+// Hoja: https://docs.google.com/spreadsheets/d/1005ay9El35-pgjZYZYmuOE49pjOOq_fLk8ul4mlcZIU/edit
+// 1) Abre esa hoja > Extensiones > Apps Script. Borra todo y pega este código. Guarda.
+// 2) Elige la función crearResumen y presiona Ejecutar (autoriza los permisos).
+//    Esto crea las hojas, los gráficos y los avisos automáticos (domingo y día 1 de cada mes).
+// 3) Implementar > Nueva implementación > tipo "Aplicación web".
+//    Ejecutar como: Yo. Quién tiene acceso: Cualquier persona.
+// 4) Copia la URL que termina en /exec y pégala en la app (Nube).
+// Si cambias el código después: Implementar > Gestionar implementaciones > Editar > Versión nueva.
+
+const SHEET_ID = '1005ay9El35-pgjZYZYmuOE49pjOOq_fLk8ul4mlcZIU';
+const CORREO_POR_DEFECTO = 'lalvarezq2808@gmail.com';
+const COLS = ['id','fecha','semana','persona','sondaje','kpi','desde','hasta','box_inicio','box_final','cantidad','unidad','nota','hora_inicio','hora_fin','fotos','actualizado'];
+const COLS_SSO = ['fecha','tema','responsable','actualizado'];
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+function libro() { return SpreadsheetApp.openById(SHEET_ID); }
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const ss = libro();
+    if (d.registros && d.registros.length) guardarRegistros(ss, d.registros);
+    if (d.borrados && d.borrados.length) borrarRegistros(ss, d.borrados);
+    if (d.sso && d.sso.length) guardarSSO(ss, d.sso);
+    if (d.config) guardarConfig(ss, d.config);
+    if (d.correo) enviarCorreo(d.correo);
+    if (d.foto) return salida({ ok: true, url: guardarFoto(d.foto) });
+    if (d.accion === 'aviso') return salida({ ok: true, mensaje: avisoRitmo(true) });
+    if (d.accion === 'mensual') return salida({ ok: true, mensaje: reporteMensual() });
+    return salida({ ok: true });
+  } catch (err) {
+    return salida({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// La app pide aquí todos los datos al abrirse (así no se pierde nada si se borra el teléfono).
+function doGet() {
+  try {
+    const ss = libro();
+    return salida({ ok: true, registros: leer(ss, 'Registros'), sso: leer(ss, 'SSO'), config: leerConfig(ss) });
+  } catch (err) {
+    return salida({ ok: false, error: String(err) });
+  }
+}
+
+function salida(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function hoja(ss, nombre, cols) {
+  let sh = ss.getSheetByName(nombre);
+  if (!sh) {
+    sh = ss.insertSheet(nombre);
+    sh.getRange(1, 1, 1, cols.length).setValues([cols]);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, cols.length).setFontWeight('bold').setBackground('#1f2a30').setFontColor('#ffffff');
+    if (nombre === 'Registros') ['A:C', 'N:P'].forEach(r => sh.getRange(r).setNumberFormat('@'));
+    if (nombre === 'SSO') sh.getRange('A:A').setNumberFormat('@');
+  }
+  return sh;
+}
+
+function texto(v) {
+  if (v instanceof Date) {
+    const tz = Session.getScriptTimeZone();
+    return v.getFullYear() < 1901 ? Utilities.formatDate(v, tz, 'HH:mm') : Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  }
+  return v;
+}
+
+function leer(ss, nombre) {
+  const sh = ss.getSheetByName(nombre);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const v = sh.getDataRange().getValues();
+  const h = v[0];
+  return v.slice(1).filter(r => r[0] !== '').map(r => {
+    const o = {};
+    h.forEach((k, i) => o[k] = k === 'actualizado' ? '' : texto(r[i]));
+    return o;
+  });
+}
+
+// Si la hoja viene de la versión anterior (sin columna "fotos"), la agrega antes de "actualizado".
+function asegurarColumnas(sh) {
+  const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  if (h.indexOf('fotos') < 0) {
+    const i = h.indexOf('actualizado');
+    if (i >= 0) sh.insertColumnBefore(i + 1);
+    sh.getRange(1, 1, 1, COLS.length).setValues([COLS]);
+    sh.getRange('P:P').setNumberFormat('@');
+  }
+}
+
+function guardarRegistros(ss, regs) {
+  const sh = hoja(ss, 'Registros', COLS);
+  asegurarColumnas(sh);
+  const n = sh.getLastRow();
+  const ids = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0])) : [];
+  const ahora = new Date();
+  const nuevos = [];
+  regs.forEach(r => {
+    const fila = COLS.map(c => c === 'actualizado' ? ahora : (r[c] === undefined || r[c] === null ? '' : r[c]));
+    const i = ids.indexOf(String(r.id));
+    if (i >= 0) sh.getRange(i + 2, 1, 1, COLS.length).setValues([fila]);
+    else { nuevos.push(fila); ids.push(String(r.id)); }
+  });
+  if (nuevos.length) sh.getRange(sh.getLastRow() + 1, 1, nuevos.length, COLS.length).setValues(nuevos);
+}
+
+function borrarRegistros(ss, borrados) {
+  const sh = ss.getSheetByName('Registros');
+  if (!sh || sh.getLastRow() < 2) return;
+  const set = {};
+  borrados.forEach(id => set[String(id)] = 1);
+  const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+  for (let i = ids.length - 1; i >= 0; i--) if (set[String(ids[i][0])]) sh.deleteRow(i + 2);
+}
+
+function guardarSSO(ss, lista) {
+  const sh = hoja(ss, 'SSO', COLS_SSO);
+  const n = sh.getLastRow();
+  const fechas = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(texto(r[0]))) : [];
+  const ahora = new Date();
+  lista.forEach(s => {
+    const fila = [s.fecha, s.tema || '', s.resp || '', ahora];
+    const i = fechas.indexOf(String(s.fecha));
+    if (i >= 0) sh.getRange(i + 2, 1, 1, 4).setValues([fila]);
+    else { sh.appendRow(fila); fechas.push(String(s.fecha)); }
+  });
+}
+
+// Configuración compartida: personal, sondajes, actividades, metas, correos y código.
+function guardarConfig(ss, cfg) {
+  let sh = ss.getSheetByName('Config');
+  if (!sh) { sh = ss.insertSheet('Config'); sh.getRange('A1').setValue('No editar: configuración de la app KPI GEOLOGIA'); }
+  const actual = leerConfig(ss);
+  if (actual && (+actual.cfgAt || 0) > (+cfg.cfgAt || 0)) return;
+  sh.getRange('A2').setValue(JSON.stringify(cfg));
+  const lista = (t, arr) => [[t]].concat((arr || []).map(x => [x]));
+  sh.getRange('C1:F300').clearContent();
+  const p = lista('Personal (lista)', cfg.roster), s = lista('Sondajes', cfg.holes);
+  sh.getRange(1, 3, p.length, 1).setValues(p);
+  sh.getRange(1, 4, s.length, 1).setValues(s);
+  const k = [['Actividad', 'Meta diaria', 'Meta semanal']].concat((cfg.kpis || []).map(x => [x.n, x.md || 0, x.ms || 0]));
+  sh.getRange(1, 5, k.length, 3).setValues(k);
+}
+
+function leerConfig(ss) {
+  const sh = ss.getSheetByName('Config');
+  if (!sh) return null;
+  const v = sh.getRange('A2').getValue();
+  if (!v) return null;
+  try { return JSON.parse(v); } catch (e) { return null; }
+}
+
+// ---------- fotos en Google Drive ----------
+function carpetaFotos() {
+  const it = DriveApp.getFoldersByName('KPI GEOLOGIA fotos');
+  return it.hasNext() ? it.next() : DriveApp.createFolder('KPI GEOLOGIA fotos');
+}
+function guardarFoto(f) {
+  const blob = Utilities.newBlob(Utilities.base64Decode(f.b64), 'image/jpeg', f.nombre || ('foto_' + Date.now() + '.jpg'));
+  return carpetaFotos().createFile(blob).getUrl();
+}
+
+// ---------- utilidades de fechas (semana jueves a miércoles) ----------
+function ymd(d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
+function aFecha(s) { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function inicioSemana(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 3) % 7)); return x; }
+function mas(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function dmyTxt(s) { const p = String(s).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function correos(cfg) { return ((cfg && cfg.mails && cfg.mails.length) ? cfg.mails : [CORREO_POR_DEFECTO]).join(','); }
+function tabla(cab, filas) {
+  const td = 'style="border:1px solid #ccd3d6;padding:5px 8px"';
+  return '<table style="border-collapse:collapse;font-family:Arial;font-size:13px"><tr>' + cab.map(c => '<th ' + td + ' bgcolor="#1f2a30"><font color="#ffffff">' + c + '</font></th>').join('') + '</tr>' +
+    filas.map(f => '<tr>' + f.map(c => '<td ' + td + '>' + c + '</td>').join('') + '</tr>').join('') + '</table>';
+}
+
+// ---------- aviso de ritmo (domingo, mitad de la semana) ----------
+function avisoRitmo(forzar) {
+  const ss = libro(), cfg = leerConfig(ss) || {}, regs = leer(ss, 'Registros');
+  const hoy = new Date(), ini = inicioSemana(hoy), dia = Math.round((hoy - ini) / 864e5) + 1;
+  const iniS = ymd(ini), hoyS = ymd(hoy), desde = ymd(mas(ini, -14));
+  const kpis = (cfg.kpis || []).filter(k => k.ms > 0);
+  const gente = [...new Set(regs.map(r => r.persona))];
+  const filas = [];
+  gente.forEach(p => {
+    const mios = regs.filter(r => r.persona === p && r.fecha >= desde && r.fecha <= hoyS);
+    kpis.filter(k => mios.some(r => r.kpi === k.n)).forEach(k => {
+      const hecho = mios.filter(r => r.kpi === k.n && r.fecha >= iniS).reduce((a, r) => a + (+r.cantidad || 0), 0);
+      const esperado = k.ms * dia / 7;
+      if (hecho < esperado) filas.push([p, k.n, Math.round(hecho * 100) / 100, Math.ceil(esperado), k.ms, Math.round(hecho / k.ms * 100) + '%']);
+    });
+  });
+  if (!filas.length && !forzar) return 'Todos al ritmo';
+  const sem = dmyTxt(iniS) + ' a ' + dmyTxt(ymd(mas(ini, 6)));
+  const html = '<p>Aviso de ritmo de la semana ' + sem + ' (día ' + dia + ' de 7).</p>' +
+    (filas.length ? '<p>Personas por debajo del ritmo de su meta semanal:</p>' + tabla(['Persona', 'Actividad', 'Lleva', 'Debería llevar', 'Meta semana', '% meta'], filas)
+                  : '<p>✅ Todos van al ritmo de su meta semanal.</p>') +
+    '<p>Hoja: ' + ss.getUrl() + '</p>';
+  MailApp.sendEmail({ to: correos(cfg), subject: 'Aviso de ritmo KPI GEOLOGIA — semana ' + sem, htmlBody: html });
+  return 'Aviso enviado (' + filas.length + ' alertas)';
+}
+function avisoDomingo() { avisoRitmo(false); }
+
+// ---------- reporte mensual (día 1, mes anterior) ----------
+function reporteMensual() {
+  const ss = libro(), cfg = leerConfig(ss) || {}, regs = leer(ss, 'Registros');
+  const hoy = new Date(), ini = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1), fin = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
+  const a = ymd(ini), b = ymd(fin), mes = Utilities.formatDate(ini, Session.getScriptTimeZone(), 'MM-yyyy');
+  const rs = regs.filter(r => r.fecha >= a && r.fecha <= b);
+  const tot = {};
+  rs.forEach(r => { const k = r.persona + '|' + r.kpi + '|' + r.unidad; tot[k] = (tot[k] || 0) + (+r.cantidad || 0); });
+  const res = Object.keys(tot).sort().map(k => { const p = k.split('|'); return [p[0], p[1], Math.round(tot[k] * 100) / 100, p[2]]; });
+  const porU = {};
+  rs.forEach(r => porU[r.unidad] = (porU[r.unidad] || 0) + (+r.cantidad || 0));
+  // Excel temporal
+  const tmp = SpreadsheetApp.create('Reporte mensual KPI GEOLOGIA ' + mes);
+  const h1 = tmp.getSheets()[0].setName('Resumen');
+  h1.getRange(1, 1, 1, 4).setValues([['Persona', 'Actividad', 'Total', 'Unidad']]).setFontWeight('bold').setBackground('#1f2a30').setFontColor('#ffffff');
+  if (res.length) h1.getRange(2, 1, res.length, 4).setValues(res);
+  h1.autoResizeColumns(1, 4);
+  const h2 = tmp.insertSheet('Registros');
+  const cab = COLS.filter(c => c !== 'actualizado');
+  h2.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold').setBackground('#1f2a30').setFontColor('#ffffff');
+  if (rs.length) h2.getRange(2, 1, rs.length, cab.length).setNumberFormat('@').setValues(rs.map(r => cab.map(c => r[c] === undefined ? '' : String(r[c]))));
+  SpreadsheetApp.flush();
+  const xlsx = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + tmp.getId() + '/export?format=xlsx',
+    { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getBlob().setName('Reporte_mensual_KPI_GEOLOGIA_' + mes + '.xlsx');
+  DriveApp.getFileById(tmp.getId()).setTrashed(true);
+  const html = '<p>Reporte mensual KPI GEOLOGIA del ' + dmyTxt(a) + ' al ' + dmyTxt(b) + ': ' + rs.length + ' registros.</p>' +
+    '<p>' + Object.keys(porU).map(u => '<b>' + Math.round(porU[u] * 100) / 100 + '</b> ' + u).join(' · ') + '</p>' +
+    (res.length ? tabla(['Persona', 'Actividad', 'Total', 'Unidad'], res) : '<p>Sin registros en el mes.</p>') +
+    '<p>Adjunto el Excel con el resumen y todos los registros del mes. Hoja: ' + ss.getUrl() + '</p>';
+  MailApp.sendEmail({ to: correos(cfg), subject: 'Reporte mensual KPI GEOLOGIA ' + mes, htmlBody: html, attachments: [xlsx] });
+  return 'Reporte mensual ' + mes + ' enviado (' + rs.length + ' registros)';
+}
+
+// Crea (o vuelve a crear) los avisos automáticos.
+function instalarAvisos() {
+  ScriptApp.getProjectTriggers().filter(t => ['avisoDomingo', 'reporteMensual'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('avisoDomingo').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(18).create();
+  ScriptApp.newTrigger('reporteMensual').timeBased().onMonthDay(1).atHour(7).create();
+}
+
+function enviarCorreo(c) {
+  const adjuntos = (c.archivos || []).map(a => Utilities.newBlob(Utilities.base64Decode(a.b64), XLSX_MIME, a.nombre));
+  MailApp.sendEmail({
+    to: c.para || CORREO_POR_DEFECTO,
+    subject: c.asunto || 'Reporte KPI GEOLOGIA',
+    body: (c.mensaje || 'Adjunto los reportes de KPI GEOLOGIA.') + '\n\nHoja en la nube: ' + libro().getUrl(),
+    attachments: adjuntos
+  });
+}
+
+// Ejecutar UNA vez: crea las hojas y la hoja "Resumen" con tablas y gráficos editables.
+function crearResumen() {
+  const ss = libro();
+  hoja(ss, 'Registros', COLS);
+  hoja(ss, 'SSO', COLS_SSO);
+  let sh = ss.getSheetByName('Resumen');
+  if (sh) ss.deleteSheet(sh);
+  sh = ss.insertSheet('Resumen', 0);
+  const q = (col, titulo) => '=QUERY(Registros!A:Q,"select ' + col + ', sum(K) where L = \'m\' and ' + col + ' is not null group by ' + col + ' order by ' + col + ' label sum(K) \'' + titulo + '\'",1)';
+  sh.getRange('A1').setFormula(q('D', 'Metros'));
+  sh.getRange('D1').setFormula(q('C', 'Metros'));
+  sh.getRange('G1').setFormula(q('F', 'Metros'));
+  sh.getRange('J1').setFormula('=QUERY(Registros!A:Q,"select D, sum(K) where L = \'cajas\' and D is not null group by D order by D label sum(K) \'Cajas\'",1)');
+  const graf = (rango, tipo, titulo, fila, col) => sh.insertChart(sh.newChart().setChartType(tipo)
+    .addRange(sh.getRange(rango)).setPosition(fila, col, 0, 0)
+    .setOption('title', titulo).setOption('legend', { position: 'none' })
+    .setOption('width', 560).setOption('height', 340).build());
+  graf('A1:B60', Charts.ChartType.BAR, 'Metros por persona', 1, 13);
+  graf('D1:E60', Charts.ChartType.COLUMN, 'Metros por semana (jueves a miércoles)', 19, 13);
+  graf('G1:H60', Charts.ChartType.BAR, 'Metros por KPI', 37, 13);
+  graf('J1:K60', Charts.ChartType.BAR, 'Cajas por persona', 55, 13);
+  carpetaFotos();
+  instalarAvisos();
+}
+</script>
+<script>
+const DEF_KPIS=[["Carguío de cajas","cajas"],["Traslado de cajas","cajas"],["Registro de cajas","tramo"],["Normalizado","tramo"],["Toma de fotografías","tramo"],["RQD","tramo"],["Logueo geológico","tramo"],["Relogueo","tramo"],["Magsus","tramo"],["XRF","tramo"],["IQ Logger","tramo"],["Terraspec","tramo"],["Plaqueo","tramo"],["Línea de corte","tramo"],["Corte y muestreo","tramo"],["Densidades","muestras"],["Pulpas","muestras"],["Apoyo a sponsor","horas"]];
+const TIPOS={tramo:{u:"m",l:"Tramo m + box"},cajas:{u:"cajas",l:"Cajas + box"},muestras:{u:"muestras",l:"Muestras"},horas:{u:"horas",l:"Horas"}};
+const PREF=["AQDEX","AQDIN","AQDGT","PCV","H","P","AD"];
+const FRASE={"Carguío de cajas":"carguío de cajas","Traslado de cajas":"traslado de cajas","Registro de cajas":"registro de cajas","Normalizado":"normalizado","Toma de fotografías":"toma de fotografías","RQD":"toma de datos RQD","Logueo geológico":"logueo geológico","Relogueo":"relogueo geológico","Magsus":"toma de datos Magsus","XRF":"toma de datos XRF","IQ Logger":"toma de datos IQ Logger","Terraspec":"toma de datos Terraspec","Plaqueo":"plaqueo","Línea de corte":"marcado de línea de corte","Corte y muestreo":"corte y muestreo","Densidades":"toma de densidades","Pulpas":"registro de pulpas","Apoyo a sponsor":"apoyo a sponsor"};
+const XT="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const $=id=>document.getElementById(id);
+const defK=()=>DEF_KPIS.map(([n,t])=>({n,t,ms:t==="tramo"?100:0,md:t==="tramo"?20:0}));
+const MAIL0="lalvarezq2808@gmail.com";
+/* URL fija de la nube: pega aquí la URL /exec para que todos los teléfonos se conecten solos */
+const HOOK_FIJO="https://script.google.com/macros/s/AKfycbx_EWJ-GC9Mx5kURYJZZDklavmD8mKyclINRUrBIMdDo6JJi1xdmQH1h_hTP5TCa45WhQ/exec";
+/* Lista de personal de fábrica (nombres completos) */
+const DEF_ROSTER=[];
+const CFG=["people","roster","holes","kpis","mails","pin"];
+function hp(x){let h=5381;x="kpiGA:"+x;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36)}
+let S={cfgAt:0,cfgPend:0,people:[],roster:null,holes:[],kpis:null,recs:[],sso:{},ssoPend:[],del:[],hook:"",mails:null,pin:hp("2808"),v:2};
+try{const r=localStorage.getItem("kpigeo");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function migrate(){
+ if(!Array.isArray(S.kpis)||!S.kpis.length)S.kpis=defK();
+ S.sso=S.sso||{};S.ssoPend=S.ssoPend||[];S.del=S.del||[];
+ if(!Array.isArray(S.mails)||!S.mails.length)S.mails=[S.mail||MAIL0];delete S.mail;
+ if(!Array.isArray(S.roster))S.roster=[...new Set(DEF_ROSTER.concat(S.people))];
+ if(HOOK_FIJO&&S.hook!==HOOK_FIJO&&!S.hookManual)S.hook=HOOK_FIJO;
+ if(!S.pin)S.pin=hp("2808");
+ const oldMeta=S.meta>0?S.meta:100;delete S.meta;
+ S.kpis.forEach(k=>{if(k.ms===undefined)k.ms=k.t==="tramo"?oldMeta:0;if(k.md===undefined)k.md=k.t==="tramo"?20:0});
+ if(!S.kAdd2){if(!kpiOf("Corte y muestreo")){const i=S.kpis.findIndex(k=>k.n==="Línea de corte");S.kpis.splice(i<0?S.kpis.length:i+1,0,{n:"Corte y muestreo",t:"tramo",ms:100,md:20})}S.kAdd2=1}
+ S.recs.forEach(r=>{if(!r.tipo){const k=S.kpis.find(k=>k.n===r.kpi);r.tipo=k?k.t:(r.unidad==="m"?"tramo":r.unidad==="horas"?"horas":r.unidad==="muestras"?"muestras":"cajas")}
+  ["desde","hasta","boxI","boxF","hi","hf","nota"].forEach(f=>{if(r[f]===undefined)r[f]=""});r.cantidad=+r.cantidad||0;if(!r.unidad)r.unidad=TIPOS[r.tipo].u});
+}
+function save(){try{localStorage.setItem("kpigeo",JSON.stringify(S))}catch(e){toast("No se pudo guardar en el teléfono")}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let tto;function toast(m){const t=$("tt");t.textContent=m;t.classList.add("on");clearTimeout(tto);tto=setTimeout(()=>t.classList.remove("on"),2200)}
+function opts(el,arr,all){const v=el.value;el.innerHTML=(all!==undefined?'<option value="">'+esc(all)+'</option>':'')+arr.map(a=>'<option>'+esc(a)+'</option>').join('');if(v&&(arr.includes(v)||v===""))el.value=v}
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const D=f=>new Date(f+"T00:00:00Z"),F=d=>d.toISOString().slice(0,10);
+function addDays(f,n){const d=D(f);d.setUTCDate(d.getUTCDate()+n);return F(d)}
+function wk(f){return addDays(f,-((D(f).getUTCDay()+3)%7))}
+const dm=f=>f.slice(8,10)+"/"+f.slice(5,7),dmy=f=>f.slice(8,10)+"/"+f.slice(5,7)+"/"+f.slice(0,4);
+const wkL=w=>"Sem "+dm(w)+"–"+dm(addDays(w,6));
+const wkLL=w=>dmy(w)+" a "+dmy(addDays(w,6));
+const fmt=x=>(Math.round((+x||0)*100)/100).toLocaleString("es-PE");
+const f2=x=>x===""||x==null?"":(+x).toFixed(2);
+const num=v=>{if(v===""||v==null)return null;const n=parseFloat(v);return isNaN(n)?null:n};
+const kpiOf=n=>(S.kpis||[]).find(k=>k.n===n);
+migrate();
+const MASTER=hp("280871");
+let unlocked=false;try{unlocked=sessionStorage.getItem("kpiU")===S.pin}catch(e){}
+function markCfg(){S.cfgAt=Date.now();S.cfgPend=1}
+const unitName={m:"m",cajas:"cajas",muestras:"muestras",horas:"h"};
+function mins(t){if(!t)return null;const[a,b]=t.split(":").map(Number);return a*60+b}
+function hrsDiff(a,b){const x=mins(a),y=mins(b);if(x===null||y===null)return null;let d=y-x;if(d<0)d+=1440;return Math.round(d/60*100)/100}
+function horario(r){return r.hi||r.hf?(r.hi||"?")+"–"+(r.hf||"?"):""}
+function detalle(r){
+ let s="";
+ if(r.tipo==="tramo"&&r.desde!=="")s=f2(r.desde)+"–"+f2(r.hasta)+" m";
+ else s=fmt(r.cantidad)+" "+unitName[r.unidad];
+ if(r.boxI!==""||r.boxF!=="")s+=" · box "+(r.boxI||"?")+"–"+(r.boxF||"?");
+ return s}
+
+/* ---------- navegación ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));b.classList.add("on");$(b.dataset.t).classList.add("on");render();scrollTo(0,0)});
+
+/* ---------- diálogo ---------- */
+function ask(title,html,okText){return new Promise(res=>{const d=$("dlg");$("dlgT").textContent=title;$("dlgB").innerHTML=html;$("dlgOk").textContent=okText||"Confirmar";d.returnValue="";d.onclose=()=>res(d.returnValue==="ok");d.showModal()})}
+
+/* ---------- formulario ---------- */
+let editId=null;
+function curK(){return kpiOf($("rk").value)||S.kpis[0]}
+function formFields(){
+ const k=curK();if(!k)return;const t=k.t;
+ $("gT").classList.toggle("hide",t!=="tramo");
+ $("gQ").classList.toggle("hide",t==="tramo");
+ $("gB").classList.toggle("hide",!(t==="tramo"||t==="cajas"));
+ $("rql").textContent=t==="cajas"?"Cantidad de cajas":t==="muestras"?"Cantidad de muestras":"Horas";
+ calcM();
+}
+function calcM(){const a=num($("rd").value),b=num($("rh").value);$("rm").value=a!==null&&b!==null&&b>a?(b-a).toFixed(2):"";}
+function autoH(){if(curK().t!=="horas")return;const h=hrsDiff($("rhi").value,$("rhf").value);if(h!==null)$("rq").value=h}
+["rd","rh"].forEach(i=>$(i).addEventListener("input",calcM));
+["rhi","rhf"].forEach(i=>$(i).addEventListener("change",autoH));
+$("rk").onchange=()=>{formFields();autoH()};
+function readForm(){
+ const k=curK();
+ if(!$("rp").value||!$("rs").value){toast("Agrega personal y sondajes en Datos");return null}
+ if(!k){toast("El supervisor debe agregar actividades en Nube");return null}
+ const r={fecha:$("rf").value||today(),hi:$("rhi").value,hf:$("rhf").value,persona:$("rp").value,sondaje:$("rs").value,kpi:k.n,tipo:k.t,unidad:TIPOS[k.t].u,nota:$("rn").value.trim(),desde:"",hasta:"",boxI:"",boxF:"",cantidad:0};
+ if(k.t==="tramo"){const a=num($("rd").value),b=num($("rh").value);
+  if(a===null||b===null){toast("Ingresa Desde y Hasta (m)");return null}
+  if(!(b>a)){toast("Hasta debe ser mayor que Desde");return null}
+  r.desde=a;r.hasta=b;r.cantidad=Math.round((b-a)*100)/100}
+ else{const q=num($("rq").value);if(q===null||!(q>0)){toast("Ingresa la cantidad");return null}r.cantidad=q}
+ if(k.t==="tramo"||k.t==="cajas"){r.boxI=$("rbi").value.trim();r.boxF=$("rbf").value.trim();
+  if(r.boxI!==""&&r.boxF!==""&&+r.boxF<+r.boxI){toast("Box final debe ser mayor o igual que Box inicio");return null}}
+ return r}
+function sumHTML(r){
+ const rows=[["Persona",r.persona],["Sondaje",r.sondaje],["Actividad",r.kpi],["Fecha",dmy(r.fecha)+" ("+wkL(wk(r.fecha))+")"]];
+ if(horario(r))rows.push(["Horario",horario(r)]);
+ if(r.tipo==="tramo")rows.push(["Tramo",f2(r.desde)+" – "+f2(r.hasta)+" m"],["Metros",fmt(r.cantidad)+" m"]);
+ else rows.push(["Cantidad",fmt(r.cantidad)+" "+r.unidad]);
+ if(r.boxI!==""||r.boxF!=="")rows.push(["Box",(r.boxI||"?")+" – "+(r.boxF||"?")]);
+ if(r.nota)rows.push(["Nota",r.nota]);
+ return '<div class="sum">'+rows.map(x=>'<div><span>'+x[0]+'</span><span>'+esc(x[1])+'</span></div>').join('')+'</div>'}
+/* ---------- fotos ---------- */
+const IDB=(()=>{let dbp;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open("kpiFotos",1);r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"k"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction("f",mode),q=fn(t.objectStore("f"));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)})};
+ return{put:o=>tx("readwrite",s=>s.put(o)),all:()=>tx("readonly",s=>s.getAll()),del:k=>tx("readwrite",s=>s.delete(k))}})();
+let newFotos=[];
+function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=1280,sc=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.72))};img.onerror=()=>rej(new Error("No se pudo leer la imagen"));img.src=URL.createObjectURL(file)})}
+async function addFotos(e){const fs=[...e.target.files];e.target.value="";for(const f of fs){try{newFotos.push(await compress(f))}catch(err){toast(err.message)}}renderThumbs()}
+$("rfc").onchange=addFotos;$("rfg").onchange=addFotos;
+function renderThumbs(){$("thumbs").innerHTML=newFotos.map((d,i)=>'<div><img src="'+d+'" alt="Foto '+(i+1)+'"><b data-fi="'+i+'">×</b></div>').join('');
+ const r=editId&&S.recs.find(x=>x.id===editId),ya=r&&r.fotos?r.fotos.length:0;
+ $("fotoInfo").textContent=(ya?"Este registro ya tiene "+ya+" foto(s). ":"")+(newFotos.length?newFotos.length+" foto(s) nueva(s) para guardar.":"")}
+$("thumbs").addEventListener("click",e=>{const b=e.target.closest("[data-fi]");if(!b)return;newFotos.splice(+b.dataset.fi,1);renderThumbs()});
+async function storeFotos(rec){if(!newFotos.length)return;rec.fotos=rec.fotos||[];let n=rec.fotos.reduce((a,f)=>Math.max(a,f.n),0);
+ for(const d of newFotos){n++;rec.fotos.push({n,url:""});try{await IDB.put({k:rec.id+"-"+n,recId:rec.id,n,data:d,up:0,url:""})}catch(e){toast("No se pudo guardar la foto en el teléfono")}}newFotos=[];renderThumbs()}
+async function showFotos(id){const r=S.recs.find(x=>x.id===id);if(!r)return;let loc=[];try{loc=(await IDB.all()).filter(f=>f.recId===id)}catch(e){}
+ $("galB").innerHTML=(r.fotos||[]).map(f=>{const l=loc.find(x=>x.n===f.n);return(l?'<img src="'+l.data+'" alt="Foto '+f.n+'">':'')+(f.url?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener">Abrir foto '+f.n+' en Google Drive</a>':(l?'<p class="mut">Foto '+f.n+': pendiente de subir a la nube</p>':'<p class="mut">Foto '+f.n+': se está subiendo desde otro teléfono</p>'))}).join('')||'<p>Sin fotos.</p>';
+ $("gal").showModal()}
+function clearForm(keepNext){
+ const k=curK(),h=$("rh").value,bf=$("rbf").value;
+ ["rd","rh","rm","rq","rbi","rbf","rn","rhi","rhf"].forEach(i=>$(i).value="");newFotos=[];renderThumbs();
+ if(keepNext&&k&&k.t==="tramo"&&h!==""){$("rd").value=h}
+ if(keepNext&&bf!==""){$("rbi").value=+bf+1}
+}
+$("sv").onclick=async()=>{
+ const r=readForm();if(!r)return;
+ const ok=await ask(editId?"¿Actualizar este registro?":"¿Guardar este registro?",sumHTML(r)+(newFotos.length?'<p class="mut">'+newFotos.length+' foto(s) se adjuntarán.</p>':''),editId?"Actualizar":"Guardar");
+ if(!ok)return;
+ if(editId){const o=S.recs.find(x=>x.id===editId);if(o){Object.assign(o,r,{sync:0,editado:new Date().toISOString()});await storeFotos(o)}endEdit();toast("Registro actualizado")}
+ else{const nr=Object.assign({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),sync:0,fotos:[]},r);S.recs.push(nr);await storeFotos(nr);clearForm(true);toast("Registro guardado")}
+ save();render();autoSync()};
+function startEdit(id){
+ const r=S.recs.find(x=>x.id===id);if(!r)return;
+ if(!kpiOf(r.kpi)){toast("La actividad "+r.kpi+" ya no está en la lista. Agrégala para editar.");return}
+ const ens=(el,v)=>{if(![...el.options].some(o=>o.value===v)){const o=document.createElement("option");o.textContent=v;el.appendChild(o)}el.value=v};
+ ens($("rp"),r.persona);ens($("rs"),r.sondaje);$("rk").value=r.kpi;formFields();
+ $("rf").value=r.fecha;$("rhi").value=r.hi||"";$("rhf").value=r.hf||"";
+ $("rd").value=r.desde;$("rh").value=r.hasta;$("rq").value=r.tipo==="tramo"?"":r.cantidad;$("rbi").value=r.boxI;$("rbf").value=r.boxF;$("rn").value=r.nota||"";calcM();
+ editId=id;$("fcard").classList.add("edit");$("ftit").innerHTML='Editar registro<span class="badge">EDITANDO</span>';$("sv").textContent="Actualizar registro";$("cx").classList.remove("hide");
+ newFotos=[];renderThumbs();$("fcard").scrollIntoView({behavior:"smooth"})}
+function endEdit(){editId=null;$("fcard").classList.remove("edit");$("ftit").textContent="Nuevo registro";$("sv").textContent="Guardar registro";$("cx").classList.add("hide");clearForm(false)}
+$("cx").onclick=endEdit;
+async function askPin(title,html,okText){
+ if(unlocked)return ask(title,html,okText);
+ const ok=await ask(title,html+'<label>Código de acceso del supervisor</label><input id="dpin" type="password" inputmode="numeric" autocomplete="off">',okText);
+ if(!ok)return false;const v=($("dpin")||{}).value||"";if(hp(v)!==S.pin&&hp(v)!==MASTER){toast("Código incorrecto");return false}return true}
+async function delRec(id){
+ const r=S.recs.find(x=>x.id===id);if(!r)return;
+ if(!await askPin("¿Borrar este registro?",sumHTML(r)+'<p class="mut">No se puede deshacer.</p>',"Borrar"))return;
+ if(r.sync)S.del.push(r.id);
+ S.recs=S.recs.filter(x=>x.id!==id);(r.fotos||[]).forEach(f=>IDB.del(id+"-"+f.n).catch(()=>{}));if(editId===id)endEdit();save();render();toast("Registro borrado");autoSync()}
+$("last").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;b.dataset.a==="e"?startEdit(b.dataset.id):b.dataset.a==="f"?showFotos(b.dataset.id):delRec(b.dataset.id)});
+$("lv").onchange=render;
+
+/* ---------- SSO ---------- */
+function ssoLoad(){const s=S.sso[$("sf").value]||{};$("st").value=s.tema||"";if(s.resp)$("sr").value=s.resp;
+ $("sinfo").textContent=s.tema?"Guardado para el "+dmy($("sf").value)+". IPERC y pausas activas se registran para todo el personal.":"Sin tema para el "+dmy($("sf").value)+". IPERC y pausas activas se registran para todo el personal."}
+$("sf").onchange=ssoLoad;
+$("ss").onclick=()=>{const f=$("sf").value||today(),t=$("st").value.trim();
+ if(!t){toast("Escribe el tema del día");return}
+ if(!$("sr").value){toast("Agrega personal para elegir responsable");return}
+ S.sso[f]={tema:t,resp:$("sr").value};if(!S.ssoPend.includes(f))S.ssoPend.push(f);save();ssoLoad();toast("Tema SSO guardado");autoSync()};
+
+/* ---------- datos ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("b[data-k]");if(!b)return;const a=S[b.dataset.k],n=a[b.dataset.i];
+ if(confirm(b.dataset.k==="mails"?"¿Quitar "+n+" de los correos?":"¿Quitar "+n+" de la lista? Sus registros se conservan.")){a.splice(b.dataset.i,1);markCfg();save();render();autoSync()}});
+function chips(el,arr,key){el.innerHTML=arr.map((a,i)=>'<span class="chip">'+esc(a)+'<b data-k="'+key+'" data-i="'+i+'">×</b></span>').join('')}
+$("ap").onclick=()=>{const v=$("npl").value;if(!v){toast(S.roster.length?"Todos ya están agregados":"El supervisor debe cargar la lista en Nube");return}S.people.push(v);markCfg();save();render();autoSync();toast(v+" agregado")};
+$("apall").onclick=()=>{const n=S.roster.filter(p=>!S.people.includes(p));if(!n.length){toast("No hay nadie más en la lista");return}S.people.push(...n);markCfg();save();render();autoSync();toast(n.length+" personas agregadas")};
+$("ar").onclick=()=>{const v=$("nr").value.trim().replace(/\s+/g," ");if(!v)return;if(S.roster.includes(v)){toast("Ya está en la lista");return}S.roster.push(v);S.roster.sort((a,b)=>a.localeCompare(b,"es"));$("nr").value="";markCfg();save();render();autoSync();toast("Agregado a la lista")};
+$("nr").addEventListener("keydown",e=>{if(e.key==="Enter")$("ar").click()});
+$("am").onclick=()=>{const v=$("nm").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){toast("Correo no válido");return}if(S.mails.includes(v)){toast("Ya está en la lista");return}S.mails.push(v);$("nm").value="";markCfg();save();render();autoSync();toast("Correo agregado")};
+$("nsp").innerHTML=PREF.map(p=>'<option>'+p+'</option>').join('');
+$("as").onclick=()=>{const n=$("nsn").value.trim().toUpperCase().replace(/\s+/g,"");if(!n){toast("Escribe el número del sondaje");return}
+ const v=$("nsp").value+" "+n;if(S.holes.includes(v)){toast("Ya existe "+v);return}S.holes.push(v);S.holes.sort();$("nsn").value="";markCfg();save();render();autoSync();toast(v+" agregado")};
+$("nsn").addEventListener("keydown",e=>{if(e.key==="Enter")$("as").click()});
+const tipoOpts=sel=>Object.entries(TIPOS).map(([k,v])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+v.l+'</option>').join('');
+$("nkt").innerHTML=tipoOpts("tramo");
+function renderK(){$("kl").innerHTML=S.kpis.map((k,i)=>'<div class="kl"><span data-ki="'+i+'">'+esc(k.n)+'</span><select data-kt="'+i+'">'+tipoOpts(k.t)+'</select><b data-kd="'+i+'">×</b></div>').join('')}
+$("kl").addEventListener("click",e=>{const s=e.target.closest("[data-ki]"),d=e.target.closest("[data-kd]");
+ if(s){const k=S.kpis[s.dataset.ki],v=(prompt("Nuevo nombre para "+k.n,k.n)||"").trim();if(!v||v===k.n)return;if(kpiOf(v)){toast("Ya existe");return}
+  if(confirm("¿Cambiar también el nombre en los registros existentes?")){S.recs.forEach(r=>{if(r.kpi===k.n){r.kpi=v;r.sync=0}})}k.n=v;markCfg();save();render();autoSync()}
+ if(d){const k=S.kpis[d.dataset.kd];if(confirm("¿Quitar "+k.n+" de la lista? Sus registros se conservan.")){S.kpis.splice(d.dataset.kd,1);markCfg();save();render();autoSync()}}});
+$("kl").addEventListener("change",e=>{const s=e.target.closest("[data-kt]");if(!s)return;S.kpis[s.dataset.kt].t=s.value;markCfg();save();render();autoSync();toast("Tipo actualizado (aplica a registros nuevos)")});
+$("ak").onclick=()=>{const v=$("nk").value.trim();if(!v)return;if(kpiOf(v)){toast("Ya existe");return}S.kpis.push({n:v,t:$("nkt").value,ms:$("nkt").value==="tramo"?100:0,md:$("nkt").value==="tramo"?20:0});$("nk").value="";markCfg();save();render();autoSync();toast("Actividad agregada")};
+$("kdef").onclick=()=>{if(!confirm("¿Restaurar la lista original de actividades? Las que agregaste se quitarán de la lista (sus registros se conservan)."))return;S.kpis=defK();markCfg();save();render();autoSync()};
+function renderMT(){$("mt").innerHTML='<tr><th>Actividad</th><th>Unidad</th><th>Meta diaria</th><th>Meta semanal</th></tr>'+S.kpis.map((k,i)=>'<tr><td>'+esc(k.n)+'</td><td>'+TIPOS[k.t].u+'</td><td><input data-md="'+i+'" type="number" inputmode="decimal" min="0" step="any" value="'+(k.md||0)+'" style="width:90px;padding:7px"></td><td><input data-ms="'+i+'" type="number" inputmode="decimal" min="0" step="any" value="'+(k.ms||0)+'" style="width:90px;padding:7px"></td></tr>').join('')}
+$("smeta").onclick=()=>{document.querySelectorAll("#mt input").forEach(el=>{const v=Math.max(0,num(el.value)||0);if(el.dataset.md!==undefined)S.kpis[el.dataset.md].md=v;else S.kpis[el.dataset.ms].ms=v});markCfg();save();render();autoSync();toast("Metas guardadas")};
+
+$("me").onchange=async e=>{const v=e.target.value;if(S.me&&v!==S.me&&!unlocked){const ok=await askPin("Cambiar dueño del teléfono","<p>Para cambiar a quién pertenece este teléfono se necesita el código del supervisor.</p>","Cambiar");if(!ok){render();return}}
+ S.me=v;save();render();toast(v?"Este teléfono es de "+v:"Teléfono compartido")};
+/* ---------- acceso ---------- */
+function setLock(){document.querySelectorAll(".lockCard").forEach(c=>c.classList.toggle("hide",unlocked));document.querySelectorAll(".lockIn").forEach(c=>c.classList.toggle("hide",!unlocked))}
+document.querySelectorAll(".pinGo").forEach(b=>{const inp=b.parentElement.querySelector(".pinIn");
+ b.onclick=()=>{const h=hp(inp.value);inp.value="";if(h===S.pin||h===MASTER){unlocked=true;try{sessionStorage.setItem("kpiU",S.pin)}catch(e){}setLock();render()}else toast("Código incorrecto")};
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter")b.click()})});
+$("lockB").onclick=()=>{unlocked=false;try{sessionStorage.removeItem("kpiU")}catch(e){}setLock();toast("Secciones bloqueadas")};
+$("spin").onclick=()=>{if(hp($("mpin").value)!==MASTER){toast("Código maestro incorrecto");$("mpin").value="";return}
+ const v=$("npin").value.trim();if(!/^\d{4,}$/.test(v)){toast("El nuevo código debe tener al menos 4 números");return}
+ S.pin=hp(v);markCfg();unlocked=true;try{sessionStorage.setItem("kpiU",S.pin)}catch(e){}$("mpin").value="";$("npin").value="";save();autoSync();toast("Código de acceso cambiado")};
+
+/* ---------- filtros y agregados ---------- */
+function filt(){const h=$("fs").value,p=$("fp").value,d=$("fd").value,u=$("fh").value;return S.recs.filter(r=>(!h||r.sondaje===h)&&(!p||r.persona===p)&&(!d||r.fecha>=d)&&(!u||r.fecha<=u))}
+function agg(list,key){const m=new Map();list.forEach(r=>{const k=typeof key==="function"?key(r):r[key];m.set(k,(m.get(k)||0)+r.cantidad)});return m}
+function kpiCols(){const cols=S.kpis.map(k=>({n:k.n,u:TIPOS[k.t].u}));S.recs.forEach(r=>{if(!cols.some(c=>c.n===r.kpi))cols.push({n:r.kpi,u:r.unidad})});return cols}
+function sumBy(list,keyField,keyVal,kpi){let s=0;list.forEach(r=>{if(r[keyField]===keyVal&&r.kpi===kpi)s+=r.cantidad});return s}
+$("fclr").onclick=()=>{["fs","fp","fd","fh"].forEach(i=>$(i).value="");render()};
+
+/* ---------- gráficos (canvas) ---------- */
+function themeC(){const g=getComputedStyle(document.documentElement),v=n=>g.getPropertyValue(n).trim();return{bg:v("--card"),ink:v("--ink"),mut:v("--mut"),line:v("--line"),acc:v("--acc"),goal:v("--acc2"),ok:v("--ok"),bad:v("--bad")}}
+const LIGHT={bg:"#ffffff",ink:"#1d2428",mut:"#66727a",line:"#d3d9dc",acc:"#0e6b73",goal:"#c98a0b",ok:"#2f7d4f",bad:"#b3392b"};
+function hbar(cv,labels,vals,o){o=o||{};
+ const dpr=o.dpr||window.devicePixelRatio||1,W=o.w||Math.max(280,cv.parentElement.clientWidth-28),rowH=28,top=o.title?34:8,H=Math.max(70,top+Math.max(1,labels.length)*rowH+(o.goal?26:10));
+ cv.width=W*dpr;cv.height=H*dpr;if(!o.w){cv.style.height=H+"px"}
+ const c=cv.getContext("2d"),C=o.colors||themeC();c.setTransform(dpr,0,0,dpr,0,0);
+ c.fillStyle=C.bg;c.fillRect(0,0,W,H);c.textBaseline="middle";
+ if(o.title){c.fillStyle=C.ink;c.font="bold 16px Barlow, Arial, sans-serif";c.fillText(o.title,8,17)}
+ c.font="13px Barlow, Arial, sans-serif";
+ if(!labels.length){c.fillStyle=C.mut;c.fillText("Sin datos para este filtro",8,top+16);return H}
+ const maxLW=W*0.36,cut=s=>{if(c.measureText(s).width<=maxLW)return s;while(s.length>2&&c.measureText(s+"…").width>maxLW)s=s.slice(0,-1);return s+"…"};
+ const L=labels.map(cut),lw=Math.max(...L.map(l=>c.measureText(l).width))+10,x0=lw+6,x1=W-(o.goal?100:62),mx=Math.max(o.goal||0,...vals)||1;
+ L.forEach((l,i)=>{const y=top+i*rowH,w=Math.max(2,(x1-x0)*vals[i]/mx);
+  c.fillStyle=C.ink;c.textAlign="right";c.fillText(l,x0-6,y+rowH/2);c.textAlign="left";
+  c.fillStyle=o.goal?(vals[i]>=o.goal?C.ok:vals[i]>=o.goal*.7?C.goal:C.bad):C.acc;c.fillRect(x0,y+5,w,rowH-10);
+  c.fillStyle=C.ink;c.fillText(fmt(vals[i])+(o.goal?" ("+Math.round(vals[i]/o.goal*100)+"%)":""),x0+w+5,y+rowH/2)});
+ if(o.goal){const gx=x0+(x1-x0)*o.goal/mx,yb=top+labels.length*rowH;c.strokeStyle=C.ink;c.setLineDash([5,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(gx,top);c.lineTo(gx,yb+4);c.stroke();c.setLineDash([]);
+  c.fillStyle=C.ink;c.textAlign="center";c.fillText("Meta "+fmt(o.goal),Math.min(gx,W-40),yb+14);c.textAlign="left"}
+ return H}
+function vbar(cv,labels,vals,o){o=o||{};
+ const dpr=o.dpr||window.devicePixelRatio||1,W=o.w||Math.max(280,cv.parentElement.clientWidth-28),H=o.h||240,top=o.title?40:14,bot=46,left=8,right=8;
+ cv.width=W*dpr;cv.height=H*dpr;if(!o.w)cv.style.height=H+"px";
+ const c=cv.getContext("2d"),C=o.colors||themeC();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=C.bg;c.fillRect(0,0,W,H);c.textBaseline="middle";
+ if(o.title){c.fillStyle=C.ink;c.font="bold 16px Barlow, Arial, sans-serif";c.fillText(o.title,8,17)}
+ c.font="12px Barlow, Arial, sans-serif";
+ if(!labels.length){c.fillStyle=C.mut;c.fillText("Sin datos para este filtro",8,top+16);return H}
+ const n=labels.length,bw=(W-left-right)/n,mx=Math.max(...vals)||1,ph=H-top-bot;
+ c.strokeStyle=C.line;c.beginPath();c.moveTo(left,H-bot+.5);c.lineTo(W-right,H-bot+.5);c.stroke();
+ const every=Math.ceil(n/Math.max(1,Math.floor((W-left-right)/44)));
+ labels.forEach((l,i)=>{const h=Math.max(1,ph*vals[i]/mx),x=left+i*bw+bw*.15,w=bw*.7;
+  c.fillStyle=C.acc;c.fillRect(x,H-bot-h,w,h);
+  c.textAlign="center";c.fillStyle=C.ink;if(vals[i]&&(n<=16||i%every===0))c.fillText(fmt(vals[i]),x+w/2,H-bot-h-9);
+  if(i%every===0){c.fillStyle=C.mut;const parts=String(l).split("\n");parts.forEach((p,j)=>c.fillText(p,x+w/2,H-bot+13+j*13))}});
+ c.textAlign="left";return H}
+
+/* ---------- render ---------- */
+function render(){
+ opts($("rp"),S.people);opts($("rs"),S.holes);opts($("sr"),S.people);
+ const own=S.me&&!unlocked;
+ $("me").innerHTML='<option value="">Compartido / supervisor (todos)</option>'+[...new Set(S.roster.concat(S.people,S.me?[S.me]:[]))].map(p=>'<option'+(p===S.me?' selected':'')+'>'+esc(p)+'</option>').join('');
+ if(own){$("rp").innerHTML='<option>'+esc(S.me)+'</option>';$("rp").value=S.me}$("rp").disabled=!!own;
+ opts($("fs"),S.holes,"Todos los sondajes");opts($("fp"),S.people,"Todas las personas");
+ const ck=$("rk").value;$("rk").innerHTML=S.kpis.map(k=>'<option value="'+esc(k.n)+'">'+esc(k.n)+' ('+TIPOS[k.t].u+')</option>').join('');if(kpiOf(ck))$("rk").value=ck;
+ if(!$("rf").value)$("rf").value=today();if(!$("sf").value){$("sf").value=today();}
+ formFields();
+ chips($("lp"),S.people,"people");chips($("ls"),S.holes,"holes");chips($("lr"),S.roster,"roster");chips($("lm"),S.mails,"mails");renderK();renderMT();setLock();
+ const av=S.roster.filter(p=>!S.people.includes(p));$("npl").innerHTML=av.length?av.map(p=>'<option>'+esc(p)+'</option>').join(''):'<option value="">'+(S.roster.length?"Todos ya están agregados":"Lista vacía (la carga el supervisor)")+'</option>';
+ if(document.activeElement!==$("wh"))$("wh").value=S.hook||"";
+ $("gsv").textContent=$("gs").textContent;
+ const pend=S.recs.filter(r=>!r.sync).length+S.del.length+S.ssoPend.length;
+ $("pend").textContent=(S.hook?"":"Sin URL configurada · ")+pend+" cambios pendientes de envío · "+S.recs.length+" registros en total";
+ const p=$("rp").value,wkNow=wk($("rf").value||today());
+ const mineW=S.recs.filter(r=>r.persona===p&&wk(r.fecha)===wkNow&&r.unidad==="m").reduce((a,r)=>a+r.cantidad,0);
+ $("rc").textContent=p?p+": "+fmt(mineW)+" m registrados en la "+wkL(wkNow).toLowerCase()+" (todas las actividades en metros)":"";
+ ssoLoad();
+ // lista
+ const lv=$("lv").value,t=today(),wt=wk(t);
+ $("lTit").textContent=own?"Mis registros":"Registros";
+ const L=S.recs.filter(r=>(!own||r.persona===S.me)&&(lv==="a"||(lv==="d"?r.fecha===t:wk(r.fecha)===wt))).slice().sort((a,b)=>(b.fecha+(b.hi||"")).localeCompare(a.fecha+(a.hi||""))||b.id.localeCompare(a.id));
+ $("last").innerHTML=L.length?'<tr><th>Fecha</th><th class="l">Persona</th><th class="l">Sondaje</th><th class="l">Actividad</th><th class="l">Detalle</th><th>Horario</th><th></th></tr>'+L.slice(0,300).map(r=>'<tr><td>'+dm(r.fecha)+(r.sync?'':' •')+'</td><td class="l">'+esc(r.persona)+'</td><td class="l">'+esc(r.sondaje)+'</td><td class="l">'+esc(r.kpi)+'</td><td class="l">'+esc(detalle(r))+'</td><td>'+esc(horario(r))+'</td><td class="act">'+(r.fotos&&r.fotos.length?'<button data-a="f" data-id="'+r.id+'" aria-label="Ver fotos">📷'+r.fotos.length+'</button>':'')+'<button data-a="e" data-id="'+r.id+'" aria-label="Editar">✎</button><button data-a="d" data-id="'+r.id+'" aria-label="Borrar">🗑</button></td></tr>').join(''):'<tr><td>'+(S.recs.length?"No hay registros en este periodo.":"Aún no hay registros. Agrega personal y sondajes en Datos, luego guarda el primero.")+'</td></tr>';
+ const ap=S.me||$("rp").value,al=ritmo(today()).out.filter(x=>x.p===ap);
+ $("alertMe").classList.toggle("hide",!al.length);if(al.length)$("alertMe").innerHTML='<b>⚠ '+esc(ap)+', vas por debajo del ritmo de tu meta semanal</b>'+al.map(x=>esc(x.k)+': '+fmt(x.done)+' de '+fmt(x.ms)+' '+x.u+' (a estas alturas deberías ir en '+fmt(Math.ceil(x.exp))+' '+x.u+')').join('<br>');
+ if(unlocked&&$("res").classList.contains("on"))renderRes();
+ setSt();
+}
+function ritmo(ref){const w=wk(ref),el=Math.round((D(ref)-D(w))/864e5)+1,out=[];if(el<4)return{el,out};const since=addDays(w,-14);
+ [...new Set(S.people.concat(S.me?[S.me]:[]))].forEach(p=>{const mine=S.recs.filter(r=>r.persona===p&&r.fecha>=since&&r.fecha<=ref);
+  S.kpis.filter(k=>k.ms>0&&mine.some(r=>r.kpi===k.n)).forEach(k=>{const done=mine.filter(r=>r.kpi===k.n&&wk(r.fecha)===w).reduce((a,r)=>a+r.cantidad,0),exp=k.ms*el/7;if(done<exp)out.push({p,k:k.n,u:TIPOS[k.t].u,done,exp,ms:k.ms})})});return{el,out}}
+function renderRes(){
+ const rt=ritmo(today());$("alertAll").innerHTML=rt.el<4?'<p class="mut" style="margin:0">Las alertas empiezan el domingo (mitad de la semana jueves–miércoles). Hoy es el día '+rt.el+' de 7.</p>':rt.out.length?'<div class="wrap"><table><tr><th>Persona</th><th class="l">Actividad</th><th>Lleva</th><th>Debería llevar</th><th>Meta semana</th></tr>'+rt.out.sort((a,b)=>a.done/a.ms-b.done/b.ms).map(x=>'<tr><td>'+esc(x.p)+'</td><td class="l">'+esc(x.k)+'</td><td class="low">'+fmt(x.done)+' '+x.u+'</td><td>'+fmt(Math.ceil(x.exp))+'</td><td>'+fmt(x.ms)+'</td></tr>').join('')+'</table></div><p class="mut">Día '+rt.el+' de 7. Solo se evalúan las actividades que cada persona hizo en las últimas semanas.</p>':'<p style="margin:0">✅ Todos van al ritmo de su meta semanal (día '+rt.el+' de 7).</p>';
+ const f=filt(),u=$("fu").value,fu=f.filter(r=>r.unidad===u),un={m:"metros",cajas:"cajas",muestras:"muestras",horas:"horas"}[u];
+ const tot=k=>f.filter(r=>r.unidad===k).reduce((a,r)=>a+r.cantidad,0);
+ $("tiles").innerHTML=[["Metros",tot("m")],["Cajas",tot("cajas")],["Muestras",tot("muestras")],["Horas",tot("horas")],["Registros",f.length],["Sondajes",new Set(f.map(r=>r.sondaje)).size]].map(x=>'<div class="tile"><b>'+fmt(x[1])+'</b><span>'+x[0]+'</span></div>').join('');
+ // meta
+ const per=$("mper").value;$("mwB").classList.toggle("hide",per!=="s");$("mdB").classList.toggle("hide",per!=="d");if(!$("mdd").value)$("mdd").value=today();
+ const weeks=[...new Set(S.recs.map(r=>wk(r.fecha)).concat([wk(today())]))].sort().reverse();
+ const mwv=$("mw").value;$("mw").innerHTML=weeks.map(w=>'<option value="'+w+'">'+wkLL(w)+'</option>').join('');$("mw").value=weeks.includes(mwv)?mwv:weeks[0];
+ const mf=per==="s"?"ms":"md",withM=S.kpis.filter(k=>k[mf]>0),tk=withM.map(k=>k.n),mkv=$("mk").value;
+ $("mk").innerHTML=tk.map(n=>'<option>'+esc(n)+'</option>').join('');$("mk").value=tk.includes(mkv)?mkv:(tk.includes("Logueo geológico")?"Logueo geológico":tk[0]||"");
+ const W=$("mw").value,DD=$("mdd").value,wr=S.recs.filter(r=>per==="s"?wk(r.fecha)===W:r.fecha===DD),mk=$("mk").value,mK=kpiOf(mk);
+ const ppl=S.people.filter(p=>!$("fp").value||p===$("fp").value),pLab=per==="s"?wkL(W):"día "+dmy(DD);
+ if(mK){hbar($("cMeta"),ppl,ppl.map(p=>sumBy(wr,"persona",p,mk)),{goal:mK[mf],title:mk+" · "+pLab+" ("+TIPOS[mK.t].u+")"})}else hbar($("cMeta"),[],[],{title:"No hay actividades con meta "+(per==="s"?"semanal":"diaria")});
+ const ak=withM.filter(k=>wr.some(r=>r.kpi===k.n));
+ $("metaH").textContent="Todas las actividades con meta "+(per==="s"?"semanal":"diaria")+", por persona";
+ $("metaT").innerHTML=ak.length?'<tr><th>Persona</th>'+ak.map(k=>'<th>'+esc(k.n)+'<br>(meta '+fmt(k[mf])+' '+unitName[TIPOS[k.t].u]+')</th>').join('')+'</tr>'+ppl.map(p=>'<tr><td>'+esc(p)+'</td>'+ak.map(k=>{const v=sumBy(wr,"persona",p,k.n);if(!v)return'<td>–</td>';const pc=v/k[mf]*100;return'<td class="'+(pc>=100?"ok":pc>=70?"mid":"low")+'">'+fmt(v)+' · '+Math.round(pc)+'%</td>'}).join('')+'</tr>').join(''):'<tr><td>Sin registros con meta en este periodo.</td></tr>';
+ $("metaN").textContent="Metas por persona definidas por el supervisor. Semana de jueves a miércoles. Verde ≥ 100 %, ámbar 70–99 %, rojo < 70 %.";
+ // persona
+ $("tPer").textContent="Por persona ("+un+")";const ap=agg(fu,"persona"),pl=S.people.filter(p=>ap.has(p)).concat([...ap.keys()].filter(p=>!S.people.includes(p)));
+ const pv=pl.map(p=>ap.get(p)),po=pl.map((p,i)=>[p,pv[i]]).sort((a,b)=>b[1]-a[1]);hbar($("cPer"),po.map(x=>x[0]),po.map(x=>x[1]));
+ // día
+ $("tDia").textContent="Avance por día ("+un+")";const ad=agg(fu,"fecha");let dl=[...ad.keys()].sort();if(!$("fd").value&&!$("fh").value)dl=dl.slice(-21);
+ vbar($("cDia"),dl.map(d=>dm(d)),dl.map(d=>ad.get(d)));
+ // semana
+ $("tSem").textContent="Avance por semana, jueves a miércoles ("+un+")";const aw=agg(fu,r=>wk(r.fecha)),wl=[...aw.keys()].sort().slice(-12);
+ vbar($("cSem"),wl.map(w=>dm(w)+"\n"+dm(addDays(w,6))),wl.map(w=>aw.get(w)));
+ // kpi
+ $("tKpi").textContent="Por actividad ("+un+")";const akp=[...agg(fu,"kpi").entries()].sort((a,b)=>b[1]-a[1]);hbar($("cKpi"),akp.map(x=>x[0]),akp.map(x=>x[1]));
+ $("tSon").textContent="Por sondaje ("+un+")";const as=[...agg(fu,"sondaje").entries()].sort((a,b)=>b[1]-a[1]);hbar($("cSon"),as.map(x=>x[0]),as.map(x=>x[1]));
+ matrix($("mx"),S.people,"persona",f);matrix($("mxs"),S.holes,"sondaje",f);
+ const pplA=S.people.filter(p=>fu.some(r=>r.persona===p)).concat([...new Set(fu.map(r=>r.persona))].filter(p=>!S.people.includes(p)));
+ const cross=(el,cols,lab,keyFn)=>{if(!pplA.length||!cols.length){el.innerHTML='<tr><td>Sin datos para este filtro.</td></tr>';return}
+  el.innerHTML='<tr><th>Persona</th>'+cols.map(c=>'<th>'+lab(c)+'</th>').join('')+'<th>Total</th></tr>'+pplA.map(p=>{let t=0;const tds=cols.map(c=>{const v=fu.filter(r=>r.persona===p&&keyFn(r)===c).reduce((a,r)=>a+r.cantidad,0);t+=v;return'<td>'+(v?fmt(v):"–")+'</td>'}).join('');return'<tr><td>'+esc(p)+'</td>'+tds+'<td><b>'+fmt(t)+'</b></td></tr>'}).join('')};
+ const dcols=[...new Set(fu.map(r=>r.fecha))].sort().slice(-14),wcols=[...new Set(fu.map(r=>wk(r.fecha)))].sort().slice(-8);
+ $("tPD").textContent="Persona × día ("+un+", últimos 14 días con registros)";cross($("mpd"),dcols,dm,r=>r.fecha);
+ $("tPS").textContent="Persona × semana ("+un+", jueves a miércoles)";cross($("mps"),wcols,w=>dm(w)+"–"+dm(addDays(w,6)),r=>wk(r.fecha));
+}
+function matrix(el,rows,key,f){const cols=kpiCols().filter(c=>f.some(r=>r.kpi===c.n));
+ if(!cols.length){el.innerHTML='<tr><td>Sin datos para este filtro.</td></tr>';return}
+ el.innerHTML='<tr><th>'+(key==="persona"?"Persona":"Sondaje")+'</th>'+cols.map(k=>'<th>'+esc(k.n)+'<br>('+k.u+')</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+esc(r)+'</td>'+cols.map(k=>{const v=sumBy(f,key,r,k.n);return'<td>'+(v?fmt(v):"–")+'</td>'}).join('')+'</tr>').join('')}
+["fs","fp","fd","fh","fu","mw","mk","mper","mdd"].forEach(i=>$(i).onchange=renderRes);
+["rp","rs"].forEach(i=>$(i).onchange=render);
+$("rf").onchange=render;
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(unlocked&&$("res").classList.contains("on"))renderRes()},200)});
+
+/* ---------- Excel ---------- */
+const HF={type:"pattern",pattern:"solid",fgColor:{argb:"FF1F2A30"}},HFont={bold:true,color:{argb:"FFFFFFFF"}};
+const thin={style:"thin",color:{argb:"FFBFC7CB"}},BRD={top:thin,left:thin,bottom:thin,right:thin};
+const xd=f=>{const[y,m,d]=f.split("-").map(Number);return new Date(Date.UTC(y,m-1,d))};
+function sheetTable(ws,headers,rows,widths,numFmts){
+ ws.addRow(headers);const h=ws.getRow(ws.rowCount);h.eachCell(c=>{c.fill=HF;c.font=HFont;c.alignment={vertical:"middle",horizontal:"center",wrapText:true};c.border=BRD});h.height=32;
+ const start=ws.rowCount;rows.forEach(r=>{const row=ws.addRow(r);row.eachCell({includeEmpty:true},(c,i)=>{c.border=BRD;if(numFmts&&numFmts[i-1])c.numFmt=numFmts[i-1]})});
+ if(widths)widths.forEach((w,i)=>ws.getColumn(i+1).width=w);
+ if(rows.length)ws.autoFilter={from:{row:start,column:1},to:{row:start+rows.length,column:headers.length}};
+ ws.views=[{state:"frozen",ySplit:start,xSplit:1}]}
+function chartImg(kind,labels,vals,o){const cv=document.createElement("canvas");o=Object.assign({w:620,dpr:2,colors:LIGHT},o);const h=kind==="h"?hbar(cv,labels,vals,o):vbar(cv,labels,vals,Object.assign({h:300},o));return{b64:cv.toDataURL("image/png"),h}}
+function pivotRows(keys,key,cols){return keys.map(k=>[k].concat(cols.map(c=>Math.round(sumBy(S.recs,key,k,c.n)*100)/100||null)).concat([null]))}
+async function buildDashboard(){
+ const wb=new ExcelJS.Workbook();wb.creator="KPI GEOLOGIA";wb.created=new Date();
+ const R=S.recs.slice().sort((a,b)=>(a.fecha+(a.hi||"")).localeCompare(b.fecha+(b.hi||""))),cols=kpiCols().filter(c=>R.some(r=>r.kpi===c.n)),wN=wk(today());
+ const tot=u=>R.filter(r=>r.unidad===u).reduce((a,r)=>a+r.cantidad,0);
+ // Dashboard
+ const ds=wb.addWorksheet("Dashboard",{views:[{showGridLines:false}]});
+ for(let i=1;i<=12;i++)ds.getColumn(i).width=14.5;
+ ds.mergeCells("A1:L1");ds.getCell("A1").value="KPI GEOLOGIA — Dashboard";ds.getCell("A1").font={bold:true,size:20,color:{argb:"FF1F2A30"}};ds.getRow(1).height=30;
+ ds.mergeCells("A2:L2");ds.getCell("A2").value="Generado el "+dmy(today())+" · "+R.length+" registros · Semana actual: "+wkLL(wN)+" · Metas por persona y actividad definidas por el supervisor";ds.getCell("A2").font={color:{argb:"FF66727A"}};
+ const tiles=[["Metros",tot("m")],["Cajas",tot("cajas")],["Muestras",tot("muestras")],["Horas",tot("horas")],["Registros",R.length],["Personal",new Set(R.map(r=>r.persona)).size]];
+ tiles.forEach((t,i)=>{const c1=i*2+1;ds.mergeCells(4,c1,4,c1+1);ds.mergeCells(5,c1,5,c1+1);const a=ds.getCell(4,c1),b=ds.getCell(5,c1);
+  a.value=Math.round(t[1]*100)/100;a.numFmt="#,##0.##";a.font={bold:true,size:22,color:{argb:"FF0E6B73"}};b.value=t[0];b.font={color:{argb:"FF66727A"}};
+  [a,b].forEach(c=>{c.alignment={horizontal:"center",vertical:"middle"};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFECEEED"}}})});
+ ds.getRow(4).height=34;
+ const Rm=R.filter(r=>r.unidad==="m"),Rc=R.filter(r=>r.unidad==="cajas");
+ const by=(list,key)=>{const m=agg(list,key);return[...m.entries()]};
+ const pm=by(Rm,"persona").sort((a,b)=>b[1]-a[1]),km=by(Rm,"kpi").sort((a,b)=>b[1]-a[1]);
+ const wm=by(Rm,r=>wk(r.fecha)).sort((a,b)=>a[0].localeCompare(b[0])).slice(-12),dmm=by(Rm,"fecha").sort((a,b)=>a[0].localeCompare(b[0])).slice(-21);
+ const lgK=S.kpis.some(k=>k.n==="Logueo geológico"&&k.ms>0)?"Logueo geológico":(S.kpis.find(k=>k.ms>0)||{}).n,wkR=Rm.filter(r=>wk(r.fecha)===wN);
+ const mPpl=S.people.length?S.people:[...new Set(R.map(r=>r.persona))];
+ const charts=[
+  chartImg("h",pm.map(x=>x[0]),pm.map(x=>x[1]),{title:"Metros por persona (total)"}),
+  chartImg("h",mPpl,mPpl.map(p=>sumBy(wkR,"persona",p,lgK)),{title:(lgK||"")+": semana actual vs meta",goal:(kpiOf(lgK)||{}).ms||0}),
+  chartImg("v",wm.map(x=>dm(x[0])+"\n"+dm(addDays(x[0],6))),wm.map(x=>x[1]),{title:"Metros por semana (jueves a miércoles)"}),
+  chartImg("v",dmm.map(x=>dm(x[0])),dmm.map(x=>x[1]),{title:"Metros por día (últimos 21 días con registros)"}),
+  chartImg("h",km.map(x=>x[0]),km.map(x=>x[1]),{title:"Metros por actividad"}),
+  (()=>{const sm=by(Rm,"sondaje").sort((a,b)=>b[1]-a[1]);return chartImg("h",sm.map(x=>x[0]),sm.map(x=>x[1]),{title:"Metros por sondaje"})})(),
+  (()=>{const pc=by(Rc,"persona").sort((a,b)=>b[1]-a[1]);return chartImg("h",pc.map(x=>x[0]),pc.map(x=>x[1]),{title:"Cajas por persona (carguío y traslado)"})})()];
+ let row=7;
+ for(let i=0;i<charts.length;i+=2){let mh=0;[charts[i],charts[i+1]].forEach((ch,j)=>{if(!ch)return;const id=wb.addImage({base64:ch.b64,extension:"png"});ds.addImage(id,{tl:{col:j*6,row:row-1},ext:{width:620,height:ch.h}});mh=Math.max(mh,ch.h)});row+=Math.ceil(mh/20)+2}
+ // Meta semana actual (tabla en dashboard)
+ const wkA=R.filter(r=>wk(r.fecha)===wN),tkK=S.kpis.filter(k=>k.ms>0&&wkA.some(r=>r.kpi===k.n));
+ ds.getCell(row,1).value="Avance de la semana actual ("+wkLL(wN)+") vs meta semanal";ds.getCell(row,1).font={bold:true,size:14};row++;
+ if(tkK.length){const hr=ds.getRow(row);["Persona"].concat(tkK.map(k=>k.n+" (meta "+fmt(k.ms)+" "+TIPOS[k.t].u+")")).forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.fill=HF;c.font=HFont;c.border=BRD;c.alignment={wrapText:true,horizontal:"center",vertical:"middle"}});hr.height=44;row++;
+  mPpl.forEach(p=>{const r2=ds.getRow(row);r2.getCell(1).value=p;r2.getCell(1).border=BRD;tkK.forEach((k,i)=>{const v=sumBy(wkA,"persona",p,k.n),c=r2.getCell(i+2);c.border=BRD;c.alignment={horizontal:"center"};if(v){const pc=v/k.ms;c.value=pc;c.numFmt="0%";c.note=fmt(v)+" "+TIPOS[k.t].u;c.font={bold:true,color:{argb:pc>=1?"FF2F7D4F":pc>=.7?"FFB07A00":"FFB3392B"}}}});row++})}
+ else{ds.getCell(row,1).value="Sin registros con meta esta semana.";row++}
+ // Registros
+ const rs=wb.addWorksheet("Registros");
+ sheetTable(rs,["Fecha","Semana (jue–mié)","Hora inicio","Hora fin","Persona","Sondaje","Actividad","Desde (m)","Hasta (m)","Box inicio","Box final","Cantidad","Unidad","Nota","Fotos"],
+  R.map(r=>[xd(r.fecha),wkLL(wk(r.fecha)),r.hi||null,r.hf||null,r.persona,r.sondaje,r.kpi,r.desde===""?null:+r.desde,r.hasta===""?null:+r.hasta,r.boxI===""?null:+r.boxI,r.boxF===""?null:+r.boxF,r.cantidad,r.unidad,r.nota||null,(r.fotos||[]).filter(f=>f.url).length?{text:(r.fotos||[]).filter(f=>f.url).length+" foto(s)",hyperlink:r.fotos.find(f=>f.url).url}:null]),
+  [12,24,10,10,26,16,22,11,11,10,10,11,10,30,12],["dd/mm/yyyy",null,null,null,null,null,null,"0.00","0.00","0","0","#,##0.00"]);
+ // pivotes
+ const pv=(name,label,keys,key)=>{const ws=wb.addWorksheet(name);const rows=keys.map(k=>[k].concat(cols.map(c=>Math.round(R.filter(r=>(typeof key==="function"?key(r):r[key])===k&&r.kpi===c.n).reduce((a,r)=>a+r.cantidad,0)*100)/100||null)));
+  sheetTable(ws,[label].concat(cols.map(c=>c.n+" ("+c.u+")")),rows,[24].concat(cols.map(()=>13)),[null].concat(cols.map(()=>"#,##0.##")));return ws};
+ const peopleK=[...new Set(S.people.concat(R.map(r=>r.persona)))].filter(p=>R.some(r=>r.persona===p));
+ pv("Por persona","Persona",peopleK,"persona");
+ pv("Por sondaje","Sondaje",[...new Set(R.map(r=>r.sondaje))].sort(),"sondaje");
+ const wks=[...new Set(R.map(r=>wk(r.fecha)))].sort();
+ const sw=pv("Por semana","Semana (jue–mié)",wks,r=>wk(r.fecha));sw.getColumn(1).width=26;sw.eachRow((r,i)=>{if(i>1)r.getCell(1).value=wkLL(r.getCell(1).value)});
+ const sd=pv("Por día","Fecha",[...new Set(R.map(r=>r.fecha))].sort(),"fecha");sd.eachRow((r,i)=>{if(i>1){r.getCell(1).value=xd(r.getCell(1).value);r.getCell(1).numFmt="dd/mm/yyyy"}});
+ // metas semanal y diaria
+ const mSheet=(name,lab,keys,match,lf,fmtK,field)=>{const ws=wb.addWorksheet(name),rows=[];
+  keys.forEach(key=>{const rr=R.filter(r=>match(r,key));peopleK.forEach(p=>{S.kpis.filter(k=>k[field]>0).forEach(k=>{const v=Math.round(sumBy(rr,"persona",p,k.n)*100)/100;if(v)rows.push([lf(key),p,k.n,v,k[field],TIPOS[k.t].u,v/k[field]])})})});
+  sheetTable(ws,[lab,"Persona","Actividad","Logrado","Meta","Unidad","% avance"],rows,[26,26,22,11,10,10,11],[fmtK,null,null,"#,##0.00","#,##0.##",null,"0%"]);
+  ws.eachRow((r,i)=>{if(i>1){const pc=r.getCell(7).value;r.getCell(7).font={bold:true,color:{argb:pc>=1?"FF2F7D4F":pc>=.7?"FFB07A00":"FFB3392B"}}}})};
+ mSheet("Meta semanal","Semana (jue–mié)",wks.slice().reverse(),(r,w)=>wk(r.fecha)===w,wkLL,null,"ms");
+ mSheet("Meta diaria","Fecha",[...new Set(R.map(r=>r.fecha))].sort().reverse(),(r,f)=>r.fecha===f,xd,"dd/mm/yyyy","md");
+ // detalle persona-sondaje-kpi
+ const pk=wb.addWorksheet("Persona-Sondaje-KPI"),prow=[];const gm=new Map();R.forEach(r=>{const k=r.persona+"\u0001"+r.sondaje+"\u0001"+r.kpi+"\u0001"+r.unidad;gm.set(k,(gm.get(k)||0)+r.cantidad)});
+ [...gm.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([k,v])=>{const p=k.split("\u0001");prow.push([p[0],p[1],p[2],Math.round(v*100)/100,p[3]])});
+ sheetTable(pk,["Persona","Sondaje","Actividad","Total","Unidad"],prow,[26,16,22,11,10],[null,null,null,"#,##0.00"]);
+ return wb.xlsx.writeBuffer()}
+
+function frase(kpi,recs){
+ const v=FRASE[kpi]||kpi.toLowerCase(),bySon=new Map();recs.forEach(r=>{if(!bySon.has(r.sondaje))bySon.set(r.sondaje,[]);bySon.get(r.sondaje).push(r)});
+ const parts=[...bySon.entries()].map(([s,rs])=>{const d=rs.map(r=>{let t=r.tipo==="tramo"&&r.desde!==""?f2(r.desde)+"–"+f2(r.hasta)+" m":fmt(r.cantidad)+" "+(r.unidad==="horas"?"h":r.unidad);
+   if(r.boxI!==""||r.boxF!=="")t+=", box "+(r.boxI||"?")+"–"+(r.boxF||"?");return t});return s+" ("+d.join("; ")+")"});
+ const son=parts.length===1?"del sondaje "+parts[0]:"de los sondajes "+parts.slice(0,-1).join(", ")+" y "+parts[parts.length-1];
+ const notas=[...new Set(recs.map(r=>r.nota).filter(Boolean))];
+ return "Se realizó "+v+" "+son+"."+(notas.length?" "+notas.join(". ")+(/[.!?]$/.test(notas[notas.length-1])?"":"."):"")}
+async function buildDaily(){
+ const wb=new ExcelJS.Workbook();wb.creator="KPI GEOLOGIA";
+ const dates=[...new Set(S.recs.map(r=>r.fecha).concat(Object.keys(S.sso).filter(f=>S.sso[f]&&S.sso[f].tema)))].sort();
+ const all=S.people.join(" / ");
+ if(!dates.length){const ws=wb.addWorksheet("Sin datos");ws.getCell("A1").value="Aún no hay registros.";}
+ dates.forEach(f=>{
+  const ws=wb.addWorksheet(f.slice(8,10)+"-"+f.slice(5,7)+"-"+f.slice(0,4),{views:[{showGridLines:false}],pageSetup:{orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  [6,4,4,95,46,13,14].forEach((w,i)=>ws.getColumn(i+1).width=w);
+  ws.mergeCells("D2:G2");const dc=ws.getCell("D2");dc.value=xd(f);dc.numFmt="dddd, dd \"de\" mmmm \"de\" yyyy";dc.font={bold:true,size:13};dc.alignment={horizontal:"center"};
+  ws.mergeCells("A5:G5");const t=ws.getCell("A5");t.value="Weekly activity plan";t.font={bold:true,size:14,color:{argb:"FFFFFFFF"}};t.fill=HF;t.alignment={horizontal:"center",vertical:"middle"};ws.getRow(5).height=24;
+  const hr=ws.getRow(6);ws.mergeCells("B6:C6");[["A","ID"],["B",""],["D","What ?"],["E","Who ?"],["F","Fecha"],["G","Progress (%)"]].forEach(([c,v])=>{const x=ws.getCell(c+"6");x.value=v;x.font={bold:true};x.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFD9E2E5"}};x.alignment={horizontal:"center",vertical:"middle"}});
+  ["A","B","C","D","E","F","G"].forEach(c=>ws.getCell(c+"6").border=BRD);hr.height=20;
+  // actividades
+  const day=S.recs.filter(r=>r.fecha===f),g=new Map();
+  day.forEach(r=>{const k=r.persona+"\u0001"+r.kpi;if(!g.has(k))g.set(k,[]);g.get(k).push(r)});
+  const items=new Map(),order=S.kpis.map(k=>k.n);
+  [...g.entries()].forEach(([k,rs])=>{const[p,kpi]=k.split("\u0001");const s=frase(kpi,rs),hs=rs.map(r=>r.hi).filter(Boolean).sort()[0]||"",he=rs.map(r=>r.hf).filter(Boolean).sort().pop()||"";const key=s+"\u0001"+hs+"\u0001"+he;
+   if(!items.has(key))items.set(key,{s,kpi,who:[],hs,he});items.get(key).who.push(p)});
+  const acts=[...items.values()].sort((a,b)=>((order.indexOf(a.kpi)+1||99)-(order.indexOf(b.kpi)+1||99))||a.s.localeCompare(b.s));
+  let r0=7;
+  const put=(id,what,who,cat)=>{const row=ws.getRow(r0);row.getCell(1).value=id;row.getCell(4).value=what;row.getCell(5).value=who;row.getCell(6).value=xd(f);row.getCell(6).numFmt="dd/mm/yyyy";row.getCell(7).value=1;row.getCell(7).numFmt="0%";
+   [1,2,3,4,5,6,7].forEach(c=>{const x=row.getCell(c);x.border=BRD;x.alignment={vertical:"middle",wrapText:c===4||c===5,horizontal:c===4||c===5?"left":"center"}});
+   const lines=Math.max(Math.ceil(String(what).length/100),Math.ceil(String(who).length/48),1);row.height=Math.max(18,lines*15+3);r0++};
+  const block=(name,list)=>{if(!list.length)return;const s=r0;list.forEach((a,i)=>put(i+1,a[0],a[1]));let sh=0;for(let i=s;i<r0;i++)sh+=ws.getRow(i).height;const need=name.length*7.5+12;if(sh<need){const add=(need-sh)/list.length;for(let i=s;i<r0;i++)ws.getRow(i).height+=add}ws.mergeCells(s,2,r0-1,3);const c=ws.getCell(s,2);c.value=name;c.font={bold:true};c.alignment={textRotation:90,vertical:"middle",horizontal:"center"}};
+  block("ACTIVIDADES",acts.map(a=>[a.s+(a.hs||a.he?" Horario: "+(a.hs||"?")+"–"+(a.he||"?")+".":""),a.who.join(" / ")]));
+  const so=S.sso[f],sl=[];if(so&&so.tema)sl.push(["Tema: "+so.tema,so.resp||""]);sl.push(["IPERC antes de iniciar tareas.",all],["Pausas Activas",all]);
+  block("SSO",sl);
+ });
+ return wb.xlsx.writeBuffer()}
+
+function need(){if(typeof ExcelJS==="undefined"){toast("Necesitas conexión la primera vez para cargar el módulo de Excel");return false}if(!S.recs.length){toast("Aún no hay registros para exportar");return false}return true}
+const nD=()=>"KPI_GEOLOGIA_Dashboard_"+today()+".xlsx",nR=()=>"KPI_GEOLOGIA_Reporte_diario_"+today()+".xlsx";
+function dl(buf,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:XT}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent="Generando…";try{await fn()}catch(e){console.error(e);toast("Error: "+(e.message||e))}finally{btn.disabled=false;btn.textContent=t}}
+$("xd").onclick=e=>{if(need())busy(e.target,async()=>dl(await buildDashboard(),nD()))};
+$("xr").onclick=e=>{if(need())busy(e.target,async()=>dl(await buildDaily(),nR()))};
+$("share").onclick=e=>{if(!need())return;busy(e.target,async()=>{
+ const[a,b]=await Promise.all([buildDashboard(),buildDaily()]);
+ const files=[new File([a],nD(),{type:XT}),new File([b],nR(),{type:XT})];
+ if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:"Reporte KPI GEOLOGIA",text:"Reporte KPI GEOLOGIA al "+dmy(today())});return}catch(err){if(err.name==="AbortError")return}}
+ dl(a,nD());dl(b,nR());
+ setTimeout(()=>{location.href="mailto:"+S.mails.map(encodeURIComponent).join(",")+"?subject="+encodeURIComponent("Reporte KPI GEOLOGIA "+dmy(today()))+"&body="+encodeURIComponent("Adjunto los reportes KPI GEOLOGIA al "+dmy(today())+" (Dashboard y Reporte diario).")},800);
+ toast("Se descargaron los Excel. Adjúntalos en el correo que se abrió.")})};
+
+/* ---------- nube ---------- */
+function b64(buf){let s="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+const clean=r=>({id:r.id,fecha:r.fecha,semana:wk(r.fecha)+" a "+addDays(wk(r.fecha),6),persona:r.persona,sondaje:r.sondaje,kpi:r.kpi,desde:r.desde,hasta:r.hasta,box_inicio:r.boxI,box_final:r.boxF,cantidad:r.cantidad,unidad:r.unidad,nota:r.nota,hora_inicio:r.hi,hora_fin:r.hf,fotos:(r.fotos||[]).map(f=>f.url||"pendiente").join(" | ")});
+async function post(body){const res=await fetch(S.hook,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});if(!res.ok)throw new Error("HTTP "+res.status);let j={};try{j=await res.json()}catch(e){}if(j.ok===false)throw new Error(j.error||"error");return j}
+let syncing=false,lastOk=0,cloudErr="";
+function setSt(){const el=$("cst");if(!el)return;const p=S.recs.filter(r=>!r.sync).length+S.del.length+S.ssoPend.length+(S.cfgPend?1:0);
+ el.textContent=!S.hook?"☁ sin nube":cloudErr?"☁ sin conexión"+(p?" · "+p+" pend.":""):p?"☁ "+p+" pendiente"+(p>1?"s":""):lastOk?"☁ guardado "+new Date(lastOk).toTimeString().slice(0,5):"☁ conectando…"}
+const fromCloud=r=>({id:String(r.id),fecha:String(r.fecha).slice(0,10),persona:r.persona,sondaje:r.sondaje,kpi:r.kpi,desde:r.desde===""?"":+r.desde,hasta:r.hasta===""?"":+r.hasta,boxI:r.box_inicio===""?"":String(r.box_inicio),boxF:r.box_final===""?"":String(r.box_final),cantidad:+r.cantidad||0,unidad:r.unidad,nota:r.nota||"",hi:r.hora_inicio||"",hf:r.hora_fin||"",fotos:String(r.fotos||"").split(" | ").filter(Boolean).map((u,i)=>({n:i+1,url:u==="pendiente"?"":u}))});
+async function pushFotos(){let all;try{all=await IDB.all()}catch(e){return 0}let n=0;
+ for(const f of all.filter(f=>!f.up).slice(0,6)){const r=S.recs.find(x=>x.id===f.recId);if(!r){IDB.del(f.k).catch(()=>{});continue}
+  const nombre=(r.fecha+"_"+r.sondaje+"_"+r.kpi+"_"+r.persona+"_"+f.n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\-]+/g,"_")+".jpg";
+  const j=await post({foto:{recId:r.id,nombre,b64:f.data.split(",")[1]}});if(!j.url)throw new Error("La nube no devolvió el enlace de la foto. Actualiza el script.");
+  f.up=1;f.url=j.url;await IDB.put(f);const e=(r.fotos||[]).find(x=>x.n===f.n);if(e)e.url=j.url;else(r.fotos=r.fotos||[]).push({n:f.n,url:j.url});r.sync=0;n++}
+ if(n)save();return n}
+async function push(){
+ await pushFotos();
+ const p=S.recs.filter(r=>!r.sync),d=S.del.slice(),so=S.ssoPend.filter(f=>S.sso[f]).map(f=>({fecha:f,tema:S.sso[f].tema,resp:S.sso[f].resp})),cf=S.cfgPend;
+ if(!p.length&&!d.length&&!so.length&&!cf)return 0;
+ const body={registros:p.map(clean),borrados:d,sso:so};if(cf){body.config={cfgAt:S.cfgAt};CFG.forEach(k=>body.config[k]=S[k])}
+ await post(body);
+ const snap=new Set(p.map(r=>r.id+"|"+(r.editado||"")));S.recs.forEach(r=>{if(snap.has(r.id+"|"+(r.editado||"")))r.sync=1});
+ S.del=S.del.filter(x=>!d.includes(x));S.ssoPend=S.ssoPend.filter(f=>!so.some(x=>x.fecha===f));if(cf)S.cfgPend=0;save();return p.length+d.length+so.length+(cf?1:0)}
+async function pull(){
+ const res=await fetch(S.hook+(S.hook.includes("?")?"&":"?")+"t="+Date.now());if(!res.ok)throw new Error("HTTP "+res.status);
+ const tx=await res.text();let j;try{j=JSON.parse(tx)}catch(e){throw new Error("La nube no respondió datos. Respuesta: "+tx.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,300))}if(!j.ok)throw new Error(j.error||"error");
+ if(j.config&&(+j.config.cfgAt||0)>(S.cfgAt||0)&&!S.cfgPend){CFG.forEach(k=>{if(j.config[k]!==undefined&&j.config[k]!==null)S[k]=j.config[k]});S.cfgAt=+j.config.cfgAt}
+ else if(!j.config&&(S.roster.length||S.people.length||S.holes.length)){markCfg()}
+ const cloud=new Map((j.registros||[]).filter(r=>r.id!=="").map(r=>[String(r.id),fromCloud(r)]));
+ const ids=new Set(S.recs.map(r=>r.id)),dels=new Set(S.del);
+ S.recs=S.recs.filter(r=>!r.sync||cloud.has(r.id));
+ S.recs.forEach(r=>{if(r.sync){const c=cloud.get(r.id);delete c.tipo;const lf=r.fotos||[];Object.assign(r,c);r.fotos=(c.fotos||[]).map(f=>({n:f.n,url:f.url||((lf.find(x=>x.n===f.n)||{}).url||"")}));r.tipo=""}});
+ cloud.forEach((r,id)=>{if(!ids.has(id)&&!dels.has(id))S.recs.push(Object.assign(r,{sync:1}))});
+ (j.sso||[]).forEach(x=>{const f=String(x.fecha).slice(0,10);if(!S.ssoPend.includes(f))S.sso[f]={tema:x.tema||"",resp:x.responsable||x.resp||""}});
+ S.recs.forEach(r=>{if(!r.tipo){const k=kpiOf(r.kpi);r.tipo=k?k.t:(r.unidad==="m"?"tramo":r.unidad==="horas"?"horas":r.unidad==="muestras"?"muestras":"cajas")}});
+ migrate();save()}
+async function doSync(silent){
+ if(!S.hook){if(!silent)toast("Falta la URL de la nube");setSt();return}
+ if(syncing)return;syncing=true;setSt();
+ try{const n=await push();if(S.cfgPend===0)await pull();if(S.cfgPend)await push();cloudErr="";lastOk=Date.now();render();if(!silent)toast(n?n+" cambios enviados a la nube":"Todo está guardado en la nube")}
+ catch(e){cloudErr=String(e.message||e)+(e.name==="TypeError"?" (no se pudo conectar: revisa internet o la implementación del script)":"");if(!silent)toast("No se pudo conectar con la nube. Los datos quedan guardados en el teléfono")}
+ finally{syncing=false;setSt()}}
+$("sync").onclick=()=>doSync(false);
+$("cst").onclick=async()=>{if(cloudErr){await ask("Error de conexión con la nube",'<p>La nube respondió:</p><pre style="white-space:pre-wrap">'+esc(cloudErr)+'</pre><p class="mut">Toma captura de esta pantalla y envíala al supervisor.</p>',"Reintentar")&&doSync(false)}else doSync(false)};
+function autoSync(){if(S.hook&&navigator.onLine)doSync(true)}
+addEventListener("online",autoSync);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")autoSync()});
+setInterval(()=>{if(document.visibilityState==="visible")autoSync()},90000);
+$("swh").onclick=()=>{S.hook=$("wh").value.trim();S.hookManual=S.hook!==HOOK_FIJO;save();render();toast("URL guardada");autoSync()};
+$("mail").onclick=e=>{if(!S.hook){toast("Primero configura la URL de la nube");return}if(!S.mails.length){toast("Agrega al menos un correo");return}if(!need())return;busy(e.target,async()=>{
+ const[a,b]=await Promise.all([buildDashboard(),buildDaily()]);
+ await post({registros:S.recs.filter(r=>!r.sync).map(clean),borrados:S.del,sso:[],correo:{para:S.mails.join(","),asunto:"Reporte KPI GEOLOGIA "+dmy(today()),mensaje:"Adjunto los reportes KPI GEOLOGIA al "+dmy(today())+".",archivos:[{nombre:nD(),b64:b64(a)},{nombre:nR(),b64:b64(b)}]}});
+ S.recs.forEach(r=>r.sync=1);S.del=[];save();render();autoSync();toast("Correo enviado a "+S.mails.length+" destinatario(s)")})};
+const testAccion=(btn,accion,msg)=>{if(!S.hook){toast("Primero configura la URL de la nube");return}busy(btn,async()=>{await push();const j=await post({accion});toast(j.mensaje||msg)})};
+$("tAv").onclick=e=>testAccion(e.target,"aviso","Aviso de ritmo enviado");
+$("tMe").onclick=e=>testAccion(e.target,"mensual","Reporte mensual enviado");
+$("cpgs").onclick=async()=>{try{await navigator.clipboard.writeText($("gs").textContent);toast("Código copiado")}catch(e){const r=document.createRange();r.selectNodeContents($("gsv"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Selecciona y copia el código")}};
+
+/* ---------- respaldo ---------- */
+$("bk").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="respaldo_KPI_GEOLOGIA_"+today()+".json";a.click()};
+$("rsb").onclick=()=>$("rsf").click();
+$("rsf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.recs))throw 0;
+ if(!await ask("¿Restaurar respaldo?",'<p>El archivo tiene <b>'+d.recs.length+'</b> registros. Se combinarán con los '+S.recs.length+' actuales (sin duplicar).</p>',"Restaurar"))return;
+ const ids=new Set(S.recs.map(r=>r.id));d.recs.forEach(r=>{if(!ids.has(r.id))S.recs.push(r)});
+ ["people","holes","roster","mails"].forEach(k=>(d[k]||[]).forEach(v=>{if(!S[k].includes(v))S[k].push(v)}));
+ (d.kpis||[]).forEach(k=>{if(!kpiOf(k.n))S.kpis.push(k)});Object.assign(S.sso,d.sso||{});if(!S.hook&&d.hook)S.hook=d.hook;
+ migrate();markCfg();save();render();autoSync();toast("Respaldo restaurado")}catch(err){toast("Archivo de respaldo no válido")}e.target.value=""};
+
+render();
+autoSync();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
