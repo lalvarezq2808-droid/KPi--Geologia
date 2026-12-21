@@ -1,0 +1,19 @@
+KPI GEOLOGIA v1 — cómo publicarla con enlace fijo (gratis, una sola vez)
+
+1) Entra a https://github.com y crea una cuenta (si no tienes).
+2) Botón "+" > New repository. Nombre: kpi-geologia. Público. Create repository.
+3) En el repositorio: "uploading an existing file". Arrastra TODO el contenido de esta carpeta
+   (index.html, manifest.webmanifest, sw.js y la carpeta icons). Commit changes.
+4) Settings > Pages > Source: "Deploy from a branch" > Branch: main / (root) > Save.
+5) En 1–2 minutos tu app estará en:  https://TU-USUARIO.github.io/kpi-geologia/
+   Ese es el enlace que compartes con el personal.
+
+Instalar en Android: abrir el enlace en Chrome > menú ⋮ > "Instalar aplicación"
+(o "Agregar a pantalla principal"). Queda con el ícono KPI GEOLOGIA.
+En iPhone: abrir en Safari > Compartir > "Agregar a inicio".
+
+Actualizar la app: sube el nuevo index.html al mismo repositorio. Los teléfonos
+toman la versión nueva solos la próxima vez que la abran con internet.
+
+Para un .apk: con el enlace ya publicado, entra a https://www.pwabuilder.com,
+pega el enlace y elige Android.
