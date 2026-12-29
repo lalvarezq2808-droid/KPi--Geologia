@@ -2,20 +2,20 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>KPI GEOLOGIA v1.1.1</title>
+<title>OreLog v1.1.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="KPI GEOLOGIA">
+<meta name="apple-mobile-web-app-title" content="OreLog">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f2a30">
+<meta name="theme-color" content="#10241b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <style>
-:root{--bg:#eceeed;--card:#fff;--ink:#1d2428;--mut:#66727a;--line:#d3d9dc;--acc:#0e6b73;--acc2:#e0a526;--bad:#b3392b;--ok:#2f7d4f;--hd:#1f2a30}
-@media (prefers-color-scheme:dark){:root{--bg:#14191c;--card:#1d252a;--ink:#e8eced;--mut:#93a0a7;--line:#33414a;--acc:#4fc0c9;--acc2:#e0a526;--bad:#e8725f;--ok:#5cc28a;--hd:#0d1113}}
+:root{--bg:#eef3f0;--card:#fff;--ink:#1d2428;--mut:#66727a;--line:#d2ddd7;--acc:#1f7a55;--acc2:#d9a92e;--bad:#b3392b;--ok:#2f7d4f;--hd:#10241b}
+@media (prefers-color-scheme:dark){:root{--bg:#111915;--card:#1a2620;--ink:#e8eced;--mut:#93a0a7;--line:#30443a;--acc:#6fd3a5;--acc2:#d9a92e;--bad:#e8725f;--ok:#5cc28a;--hd:#0b1a13}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
 header{background:var(--hd);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0;position:sticky;top:0;z-index:5}
@@ -54,7 +54,11 @@ canvas{display:block;width:100%}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .tile{background:var(--bg);border-radius:4px;padding:10px}
 .ptiles .tile{color:#fff;border-radius:6px}.ptiles .tile span{color:rgba(255,255,255,.85)}
-.ptiles .tile:nth-child(1){background:#0e6b73}.ptiles .tile:nth-child(2){background:#c98a0b}.ptiles .tile:nth-child(3){background:#2b6cb0}.ptiles .tile:nth-child(4){background:#6b4fa0}.ptiles .tile:nth-child(5){background:#2f7d4f}.ptiles .tile:nth-child(6){background:#5a7684}
+.ptiles .tile:nth-child(1){background:#1f7a55}.ptiles .tile:nth-child(2){background:#c98a0b}.ptiles .tile:nth-child(3){background:#2b6cb0}.ptiles .tile:nth-child(4){background:#7a5aa6}.ptiles .tile:nth-child(5){background:#2f7d4f}.ptiles .tile:nth-child(6){background:#5a7684}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.seg button{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:12px 4px;font:700 15px Barlow,sans-serif;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#0b1a13}}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}.pgrid canvas{border:1px solid var(--line);border-radius:6px}
 .tile b{display:block;font:700 24px 'Barlow Condensed',sans-serif}
 .tile span{font-size:12px;color:var(--mut)}
@@ -76,7 +80,7 @@ dialog .sum div span:last-child{text-align:right;font-weight:600}
 .hide{display:none!important}
 h1 .logo{width:30px;height:30px;vertical-align:-8px;margin-right:8px}
 h1 small{font:600 12px Barlow,sans-serif;color:#aab7bd;margin-left:4px}
-.alert{background:#fff4dc;color:#5a3d00;border:1px solid #e0a526;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:14px}
+.alert{background:#fff4dc;color:#5a3d00;border:1px solid #d9a92e;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:14px}
 .alert b{display:block;margin-bottom:4px}
 @media (prefers-color-scheme:dark){.alert{background:#3a2e12;color:#f5dfa8}}
 .fbtn{display:inline-block;background:none;border:1px solid var(--line);color:var(--ink);border-radius:4px;font:600 14px Barlow,sans-serif;padding:9px 12px;margin:4px 4px 0 0;cursor:pointer}
@@ -107,15 +111,79 @@ tr.clk{cursor:pointer}
 .mini{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--mut)}
 .tg{display:inline-flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px 14px;font:600 14px Barlow,sans-serif;color:var(--ink);cursor:pointer}
 .tg.on{background:var(--acc);border-color:var(--acc);color:#fff}
-@media (prefers-color-scheme:dark){.tg.on{color:#0d1113}}
+@media (prefers-color-scheme:dark){.tg.on{color:#0b1a13}}
+.hbtn{flex:0 0 auto!important;background:none;border:1px solid #5e7a6e;color:#fff;border-radius:16px;font:600 12px Barlow,sans-serif;padding:5px 10px;margin:0 0 8px 8px;cursor:pointer}
+.stars{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.stars button{background:none;border:0;font-size:40px;line-height:1;color:#c9d1d4;cursor:pointer;padding:2px}
+.stars button.on{color:#d9a92e}
+.bye h1{font-size:24px;line-height:1.15}
+.mbar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;margin:4px 0 2px}.mbar span{display:block;height:100%;border-radius:6px}
+.mrow{padding:8px 0;border-bottom:1px solid var(--line)}.mrow:last-child{border:0}
+.mrow .top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .cst{flex:0 0 auto!important;font-size:12px;color:#aab7bd;margin-bottom:8px;text-align:right}
+
+/* ---- OreLog moderno ---- */
+header{background:var(--hd);border-bottom:3px solid var(--acc2)}
+h1 .trk{color:var(--acc2)}
+h1 small{background:rgba(255,255,255,.12);border-radius:10px;padding:1px 7px;font-size:11px;font-weight:600;letter-spacing:.3px}
+.card{border-radius:16px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,36,27,.05),0 4px 14px rgba(16,36,27,.06)}
+input,select,textarea{border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+button.p{border-radius:12px;letter-spacing:.2px;transition:transform .08s,filter .15s}
+button.p:active{transform:scale(.98);filter:brightness(.95)}
+button.s,.fbtn,td.act button{border-radius:10px}
+.tile{border-radius:12px}
+.chip{border-radius:20px}
+.seg button{border-radius:12px}
+nav button.on{color:#fff;border-color:var(--acc2)}
+.pgrid canvas{border-radius:12px}
+dialog{border-radius:18px}
+.toast{border-radius:12px}
+.lbox{border-radius:20px}
+.hbtn{border-radius:20px;border-color:rgba(255,255,255,.35)}
+.mbar{border-radius:8px}
+
+/* ---- menú lateral ---- */
+header{padding-bottom:8px}
+.burger{flex:0 0 44px!important;width:44px;height:40px;background:rgba(255,255,255,.08);border:0;border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;margin:0 10px 0 0;cursor:pointer}
+.burger span{display:block;width:20px;height:2.5px;background:#fff;border-radius:2px}
+header h1{margin:0}
+.secT{color:var(--acc2);font:700 13px Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;margin:6px 0 0 54px}
+.dimm{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.dimm.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(290px,82vw);background:var(--hd);color:#fff;z-index:41;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:6px 0 24px rgba(0,0,0,.3);overflow-y:auto}
+.drawer.on{transform:none}
+.dhead{display:flex;align-items:center;gap:10px;padding:0 4px 16px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.dhead img{width:40px;height:40px}
+.dhead b{display:block;font-size:22px}.dhead span#dUser{display:block;font-size:12px;color:#b9c9c0}
+.dx{margin-left:auto;background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:6px}
+.drawer nav{display:flex;flex-direction:column;gap:6px;overflow:visible}
+.drawer nav button{flex:none!important;display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.05);border:0;border-radius:14px;color:#e6eee9;font:600 16px Barlow,sans-serif;padding:14px 14px;cursor:pointer;border-left:4px solid transparent;white-space:nowrap}
+.drawer nav button i{font-style:normal;font-size:20px;width:26px;text-align:center}
+.drawer nav button em{font-style:normal;margin-left:auto;font-size:13px;opacity:.7}
+.drawer nav button.on{background:var(--acc);color:#fff;border-left-color:var(--acc2)}
+.dfoot{margin-top:auto;padding-top:16px}
+.dsalir{width:100%;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:14px;font:700 15px Barlow,sans-serif;padding:12px;cursor:pointer}
+.dfoot small{display:block;text-align:center;color:#8fa79a;margin-top:10px;font-size:11px}
 </style>
 </head>
 <body>
+<div id="bye" class="login hide"><div class="lbox bye" style="text-align:center">
+  <img src="icon-192.png" alt="" class="ico" onerror="this.remove()">
+  <h1>¡MUCHAS GRACIAS POR USARLO!</h1>
+  <p style="margin:6px 0 14px">Desarrollador: <b>Luis Alexander Alvarez</b><br>Empresa: <b>OREXPLOR SAC</b><br>Contacto: <a href="tel:918367498" style="color:var(--acc)"><b>918 367 498</b></a></p>
+  <h2 style="margin-bottom:0">Califica el aplicativo</h2>
+  <div class="stars" id="stars"><button data-st="1" aria-label="1 estrella">★</button><button data-st="2" aria-label="2 estrellas">★</button><button data-st="3" aria-label="3 estrellas">★</button><button data-st="4" aria-label="4 estrellas">★</button><button data-st="5" aria-label="5 estrellas">★</button></div>
+  <div class="mut" id="starL">5 = la mejor · 1 = la peor</div>
+  <textarea id="byeC" rows="2" placeholder="Comentario (opcional)" style="margin-top:10px"></textarea>
+  <button class="p" id="byeOk">Enviar calificación y salir</button>
+  <button class="s" id="byeSkip" style="width:100%;margin-top:8px">Salir sin calificar</button>
+  <button class="s" id="byeBack" style="width:100%;margin-top:8px">Volver a la app</button>
+ </div></div>
 <div id="login" class="login hide">
  <div class="lbox">
   <img src="icon-192.png" alt="" class="ico" onerror="this.remove()">
-  <h1>KPI GEOLOGIA</h1>
+  <h1>OreLog</h1>
   <p class="mut" style="text-align:center;margin-top:0">Ingresa con el usuario de tu guardia</p>
   <label>Usuario</label><input id="lu" autocomplete="username" placeholder="Guardia A o Guardia B" autocapitalize="words">
   <label>Contraseña</label><input id="lpw" type="password" autocomplete="current-password">
@@ -132,8 +200,14 @@ tr.clk{cursor:pointer}
   </div>
  </div>
 </div>
-<header><div class="row" style="align-items:center"><h1><img src="logo-white.png" alt="" class="logo" onerror="this.remove()">KPI GEOLOGIA <small>v1.1.1</small><span class="gtag hide" id="gtag"></span></h1><span id="cst" class="cst" role="button" tabindex="0" style="cursor:pointer"></span></div>
-<nav><button data-t="ia">IA Lector</button><button data-t="reg" class="on">Registrar</button><button data-t="res">Rendimiento🔒</button><button data-t="dat">Datos</button><button data-t="nub">Nube🔒</button><button data-t="per">Perforación</button></nav></header>
+<header><div class="row" style="align-items:center"><button id="burger" class="burger" aria-label="Abrir menú"><span></span><span></span><span></span></button><h1><img src="logo-white.png" alt="" class="logo" onerror="this.remove()">Ore<span class="trk">Log</span> <small>v1.1.2</small><span class="gtag hide" id="gtag"></span></h1><span id="cst" class="cst" role="button" tabindex="0" style="cursor:pointer"></span></div>
+<div id="secT" class="secT">Registrar</div></header>
+<div id="dimm" class="dimm"></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+ <div class="dhead"><img src="logo-white.png" alt="" onerror="this.remove()"><div><b>Ore<span class="trk">Log</span></b><span id="dUser">v1.1.2</span></div><button id="dClose" class="dx" aria-label="Cerrar menú">✕</button></div>
+ <nav><button data-t="reg" class="on"><i>✍️</i>Registrar</button><button data-t="ia"><i>🤖</i>IA Lector</button><button data-t="res"><i>📊</i>Rendimiento<em>🔒</em></button><button data-t="per"><i>⛏️</i>Perforación</button><button data-t="dat"><i>👥</i>Datos</button><button data-t="nub"><i>☁️</i>Nube<em>🔒</em></button></nav>
+ <div class="dfoot"><button id="dSalir" class="dsalir">⏻ Salir</button><small>OREXPLOR SAC · OreLog v1.1.2</small></div>
+</aside>
 <main>
 <section id="ia">
  <div class="card"><h2>IA Lector</h2>
@@ -198,13 +272,31 @@ PULPAS AQDEX 26010 15 MUESTRAS</pre>
   <div class="row"><input class="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="Código"><button class="p pinGo" style="flex:0 0 100px;margin:0">Entrar</button></div>
  </div>
  <div class="lockIn hide">
+ <div class="seg" id="segR"><button data-g="" class="on">Todos</button><button data-g="g">Geólogos</button><button data-g="t">Técnicos</button><button data-g="p">Perforación</button></div>
  <div class="card">
-  <div class="row"><div><label>Grupo</label><select id="fg"><option value="">Todos</option><option value="g">Geólogos</option><option value="t">Técnicos</option><option value="s">Supervisores</option></select></div><div><label>Guardia</label><select id="fgu"><option value="">Todas</option><option value="A">Guardia A</option><option value="B">Guardia B</option></select></div></div>
-  <div class="row"><div><label>Sondaje</label><select id="fs"></select></div><div><label>Persona</label><select id="fp"></select></div></div>
-  <div class="row"><div><label>Desde</label><input id="fd" type="date"></div><div><label>Hasta</label><input id="fh" type="date"></div><div><label>Unidad de los gráficos</label><select id="fu"><option value="m">Metros</option><option value="cajas">Cajas</option><option value="muestras">Muestras</option><option value="horas">Horas</option></select></div></div>
+  <div class="row"><div class="hide"><label>Grupo</label><select id="fg"><option value="">Todos</option><option value="g">Geólogos</option><option value="t">Técnicos</option><option value="s">Supervisores</option></select></div><div><label>Guardia</label><select id="fgu"><option value="">Todas</option><option value="A">Guardia A</option><option value="B">Guardia B</option></select></div><div id="fpW"><label>Persona</label><select id="fp"></select></div></div>
+  <div class="row"><div><label>Sondaje</label><select id="fs"></select></div><div><label>Desde</label><input id="fd" type="date"></div><div><label>Hasta</label><input id="fh" type="date"></div></div>
+  <div class="row" id="fuW"><div><label>Actividad</label><select id="fk"></select></div><div><label>Unidad de los gráficos</label><select id="fu"><option value="m">Metros</option><option value="cajas">Cajas</option><option value="muestras">Muestras</option><option value="horas">Horas</option></select></div></div>
   <button class="s" id="fclr">Limpiar filtros</button>
   <button class="p" id="xg">📊 Exportar reporte para gerencia (Excel)</button>
   <button class="s" id="xpdf" style="width:100%;margin-top:8px">📄 Reporte total en PDF</button>
+ </div>
+ <div id="rPerf" class="hide">
+  <div class="card"><h2>Perforación: avance y faltante</h2><div class="tiles ptiles" id="pkT"></div>
+   <div class="pgrid"><canvas id="pgAv"></canvas><canvas id="pdTur"></canvas></div></div>
+  <div class="card"><h2>Perforado vs ASANA vs logueado</h2><canvas id="pgCmp"></canvas></div>
+  <div class="card"><h2>Faltante por sondaje</h2><canvas id="pgFal"></canvas></div>
+  <div class="card"><h2>Avance contra profundidad programada</h2><canvas id="pgPrg"></canvas></div>
+  <div class="card"><h2>Metros perforados por día</h2><canvas id="pgDia"></canvas></div>
+  <div class="card"><h2>Metros perforados por máquina</h2><canvas id="pgMaq"></canvas></div>
+  <div class="card"><h2>Cuadro comparativo</h2><div class="wrap"><table id="rpT"></table></div></div>
+ </div>
+ <div id="rNorm">
+ <div class="card"><h2>Avance personal</h2>
+  <p class="mut" style="margin-top:0">Busca a una persona para ver todo su avance, sus gráficas y lo que le falta para cumplir sus metas.</p>
+  <div class="row"><input id="pq" list="pqL" placeholder="Escribe o elige un nombre" autocomplete="off"><button class="p" id="pqGo" style="flex:0 0 90px;margin:0">Ver</button></div>
+  <datalist id="pqL"></datalist>
+  <div id="pRes"></div>
  </div>
  <div class="card"><h2>Panel</h2><div class="tiles ptiles" id="tiles"></div>
   <div class="pgrid"><canvas id="dAct"></canvas><canvas id="dGrp"></canvas><canvas id="gMeta"></canvas><canvas id="dGua"></canvas></div></div>
@@ -229,6 +321,7 @@ PULPAS AQDEX 26010 15 MUESTRAS</pre>
  <div class="card"><h2>Sondaje × KPI</h2><div class="wrap"><table id="mxs"></table></div></div>
  <div class="card"><h2 id="tPD">Persona × día</h2><div class="wrap"><table id="mpd"></table></div></div>
  <div class="card"><h2 id="tPS">Persona × semana</h2><div class="wrap"><table id="mps"></table></div></div>
+ </div>
  </div>
 </section>
 
@@ -355,7 +448,7 @@ PULPAS AQDEX 26010 15 MUESTRAS</pre>
 <dialog id="dlg"><form method="dialog"><h2 id="dlgT"></h2><div id="dlgB"></div>
  <div class="row" style="margin-top:14px"><button class="s" value="no" style="margin:0">Cancelar</button><button class="p" value="ok" id="dlgOk" style="margin:0">Confirmar</button></div></form></dialog>
 <div class="toast" id="tt"></div>
-<script type="text/plain" id="gs">// KPI GEOLOGIA v2.1 — receptor en Google Sheets (registros, perforación, ASANA, estado, correos)
+<script type="text/plain" id="gs">// OreLog v2.2 — receptor en Google Sheets (registros, perforación, ASANA, estado, correos)
 // Hoja: https://docs.google.com/spreadsheets/d/1005ay9El35-pgjZYZYmuOE49pjOOq_fLk8ul4mlcZIU/edit
 // 1) Abre esa hoja > Extensiones > Apps Script. Borra todo y pega este código. Guarda.
 // 2) Elige la función crearResumen y presiona Ejecutar (autoriza los permisos).
@@ -403,13 +496,14 @@ function doGet() {
     const ss = libro();
     return salida({ ok: true, registros: leer(ss, 'Registros'), sso: leer(ss, 'SSO'), config: leerConfig(ss),
       tablas: { Perforacion: leer(ss, 'Perforacion'), Asana: leer(ss, 'Asana'), Estado: leer(ss, 'Estado'), Perfiles: leer(ss, 'Perfiles') } });
+  // Las calificaciones solo se guardan; no se devuelven a los teléfonos.
   } catch (err) {
     return salida({ ok: false, error: String(err) });
   }
 }
 
 function salida(o) {
-  o.v = 2.1;
+  o.v = 2.2;
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -515,7 +609,7 @@ function hojaTabla(ss, nombre) {
   return sh;
 }
 function guardarTablas(ss, tablas) {
-  ['Perforacion', 'Asana', 'Estado', 'Perfiles'].forEach(nombre => {
+  ['Perforacion', 'Asana', 'Estado', 'Perfiles', 'Calificaciones'].forEach(nombre => {
     const t = tablas[nombre];
     if (!t) return;
     const sh = hojaTabla(ss, nombre);
@@ -526,11 +620,11 @@ function guardarTablas(ss, tablas) {
 
 // Solicitud de usuario desde la pantalla de ingreso.
 function enviarSolicitud(s) {
-  const txt = 'Nueva solicitud de acceso a KPI GEOLOGIA\n\n' +
+  const txt = 'Nueva solicitud de acceso a OreLog\n\n' +
     'Nombre: ' + (s.nombre || '') + '\nEmpresa / equipo: ' + (s.empresa || '') + '\nCorreo: ' + (s.correo || '') +
     '\nCelular: ' + (s.celular || '') + '\nMotivo: ' + (s.motivo || '') +
     '\n\nResponde a este correo con el usuario y la contraseña de su guardia.';
-  const op = { to: CORREO_POR_DEFECTO, subject: 'Solicitud de acceso KPI GEOLOGIA — ' + (s.nombre || 'sin nombre'), body: txt };
+  const op = { to: CORREO_POR_DEFECTO, subject: 'Solicitud de acceso OreLog — ' + (s.nombre || 'sin nombre'), body: txt };
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.correo || '')) op.replyTo = s.correo;
   MailApp.sendEmail(op);
   return 'Solicitud enviada';
@@ -556,7 +650,7 @@ function guardarSSO(ss, lista) {
 // Configuración compartida: personal, sondajes, actividades, metas, correos y código.
 function guardarConfig(ss, cfg) {
   let sh = ss.getSheetByName('Config');
-  if (!sh) { sh = ss.insertSheet('Config'); sh.getRange('A1').setValue('No editar: configuración de la app KPI GEOLOGIA'); }
+  if (!sh) { sh = ss.insertSheet('Config'); sh.getRange('A1').setValue('No editar: configuración de la app OreLog'); }
   const actual = leerConfig(ss);
   if (actual && (+actual.cfgAt || 0) > (+cfg.cfgAt || 0)) return;
   sh.getRange('A2').setValue(JSON.stringify(cfg));
@@ -579,8 +673,8 @@ function leerConfig(ss) {
 
 // ---------- fotos en Google Drive ----------
 function carpetaFotos() {
-  const it = DriveApp.getFoldersByName('KPI GEOLOGIA fotos');
-  return it.hasNext() ? it.next() : DriveApp.createFolder('KPI GEOLOGIA fotos');
+  const it = DriveApp.getFoldersByName('OreLog fotos');
+  return it.hasNext() ? it.next() : DriveApp.createFolder('OreLog fotos');
 }
 function guardarFoto(f) {
   const blob = Utilities.newBlob(Utilities.base64Decode(f.b64), 'image/jpeg', f.nombre || ('foto_' + Date.now() + '.jpg'));
@@ -622,7 +716,7 @@ function avisoRitmo(forzar) {
     (filas.length ? '<p>Personas por debajo del ritmo de su meta semanal:</p>' + tabla(['Persona', 'Actividad', 'Lleva', 'Debería llevar', 'Meta semana', '% meta'], filas)
                   : '<p>✅ Todos van al ritmo de su meta semanal.</p>') +
     '<p>Hoja: ' + ss.getUrl() + '</p>';
-  MailApp.sendEmail({ to: correos(cfg), subject: 'Aviso de ritmo KPI GEOLOGIA — semana ' + sem, htmlBody: html });
+  MailApp.sendEmail({ to: correos(cfg), subject: 'Aviso de ritmo OreLog — semana ' + sem, htmlBody: html });
   return 'Aviso enviado (' + filas.length + ' alertas)';
 }
 function avisoDomingo() { avisoRitmo(false); }
@@ -639,7 +733,7 @@ function reporteMensual() {
   const porU = {};
   rs.forEach(r => porU[r.unidad] = (porU[r.unidad] || 0) + (+r.cantidad || 0));
   // Excel temporal
-  const tmp = SpreadsheetApp.create('Reporte mensual KPI GEOLOGIA ' + mes);
+  const tmp = SpreadsheetApp.create('Reporte mensual OreLog ' + mes);
   const h1 = tmp.getSheets()[0].setName('Resumen');
   h1.getRange(1, 1, 1, 4).setValues([['Persona', 'Actividad', 'Total', 'Unidad']]).setFontWeight('bold').setBackground('#1f2a30').setFontColor('#ffffff');
   if (res.length) h1.getRange(2, 1, res.length, 4).setValues(res);
@@ -652,11 +746,11 @@ function reporteMensual() {
   const xlsx = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + tmp.getId() + '/export?format=xlsx',
     { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getBlob().setName('Reporte_mensual_KPI_GEOLOGIA_' + mes + '.xlsx');
   DriveApp.getFileById(tmp.getId()).setTrashed(true);
-  const html = '<p>Reporte mensual KPI GEOLOGIA del ' + dmyTxt(a) + ' al ' + dmyTxt(b) + ': ' + rs.length + ' registros.</p>' +
+  const html = '<p>Reporte mensual OreLog del ' + dmyTxt(a) + ' al ' + dmyTxt(b) + ': ' + rs.length + ' registros.</p>' +
     '<p>' + Object.keys(porU).map(u => '<b>' + Math.round(porU[u] * 100) / 100 + '</b> ' + u).join(' · ') + '</p>' +
     (res.length ? tabla(['Persona', 'Actividad', 'Total', 'Unidad'], res) : '<p>Sin registros en el mes.</p>') +
     '<p>Adjunto el Excel con el resumen y todos los registros del mes. Hoja: ' + ss.getUrl() + '</p>';
-  MailApp.sendEmail({ to: correos(cfg), subject: 'Reporte mensual KPI GEOLOGIA ' + mes, htmlBody: html, attachments: [xlsx] });
+  MailApp.sendEmail({ to: correos(cfg), subject: 'Reporte mensual OreLog ' + mes, htmlBody: html, attachments: [xlsx] });
   return 'Reporte mensual ' + mes + ' enviado (' + rs.length + ' registros)';
 }
 
@@ -671,8 +765,8 @@ function enviarCorreo(c) {
   const adjuntos = (c.archivos || []).map(a => Utilities.newBlob(Utilities.base64Decode(a.b64), XLSX_MIME, a.nombre));
   MailApp.sendEmail({
     to: c.para || CORREO_POR_DEFECTO,
-    subject: c.asunto || 'Reporte KPI GEOLOGIA',
-    body: (c.mensaje || 'Adjunto los reportes de KPI GEOLOGIA.') + '\n\nHoja en la nube: ' + libro().getUrl(),
+    subject: c.asunto || 'Reporte OreLog',
+    body: (c.mensaje || 'Adjunto los reportes de OreLog.') + '\n\nHoja en la nube: ' + libro().getUrl(),
     attachments: adjuntos
   });
 }
@@ -698,7 +792,7 @@ function crearResumen() {
   graf('D1:E60', Charts.ChartType.COLUMN, 'Metros por semana (jueves a miércoles)', 19, 13);
   graf('G1:H60', Charts.ChartType.BAR, 'Metros por KPI', 37, 13);
   graf('J1:K60', Charts.ChartType.BAR, 'Cajas por persona', 55, 13);
-  ['Perforacion', 'Asana', 'Estado', 'Perfiles'].forEach(n => hojaTabla(ss, n));
+  ['Perforacion', 'Asana', 'Estado', 'Perfiles', 'Calificaciones'].forEach(n => hojaTabla(ss, n));
   carpetaFotos();
   instalarAvisos();
 }
@@ -795,7 +889,12 @@ function detalle(r){
  return s}
 
 /* ---------- navegación ---------- */
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));b.classList.add("on");$(b.dataset.t).classList.add("on");render();scrollTo(0,0);try{b.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}});
+function menu(open){$("drawer").classList.toggle("on",open);$("dimm").classList.toggle("on",open);$("drawer").setAttribute("aria-hidden",open?"false":"true");if(open){const u=$("dUser");u.textContent=(S.guard?"Guardia "+S.guard:"")+(S.me?" · "+S.me:"")||"v1.1.2"}}
+$("burger").onclick=()=>menu(true);$("dClose").onclick=()=>menu(false);$("dimm").onclick=()=>menu(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
+{let x0=null;$("drawer").addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});$("drawer").addEventListener("touchend",e=>{if(x0!=null&&e.changedTouches[0].clientX-x0<-60)menu(false);x0=null},{passive:true})}
+$("dSalir").onclick=()=>{menu(false);showBye()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));b.classList.add("on");$(b.dataset.t).classList.add("on");$("secT").textContent=b.textContent.replace(/[🔒]/g,"").replace(/^\W+/u,"").trim();menu(false);render();scrollTo(0,0)});
 
 /* ---------- diálogo ---------- */
 function ask(title,html,okText){return new Promise(res=>{const d=$("dlg");$("dlgT").textContent=title;$("dlgB").innerHTML=html;$("dlgOk").textContent=okText||"Confirmar";d.returnValue="";d.onclose=()=>res(d.returnValue==="ok");d.showModal()})}
@@ -918,7 +1017,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("b[data-k]");if(!
  if(confirm(b.dataset.k==="mails"?"¿Quitar "+n+" de los correos?":"¿Quitar "+n+" de la lista? Sus registros se conservan.")){a.splice(b.dataset.i,1);markCfg();save();render();autoSync()}});
 function chips(el,arr,key){el.innerHTML=arr.map((a,i)=>'<span class="chip">'+esc(a)+'<b data-k="'+key+'" data-i="'+i+'">×</b></span>').join('')}
 /* ---------- perfiles ---------- */
-const AVC=["#0e6b73","#c98a0b","#2b6cb0","#6b4fa0","#2f7d4f","#b3392b","#5a7684","#c46a1b"];
+const AVC=["#1f7a55","#c98a0b","#2b6cb0","#7a5aa6","#2f7d4f","#b3392b","#5a7684","#c46a1b"];
 function avatar(p,sz){sz=sz||28;const f=(S.perfiles[p]||{}).foto;if(f)return'<img class="av" src="'+f+'" alt="" style="width:'+sz+'px;height:'+sz+'px">';
  const ini=NOR(p).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("");let h=0;for(const c of p)h=(h*31+c.charCodeAt(0))>>>0;
  return'<span class="av" style="width:'+sz+'px;height:'+sz+'px;background:'+AVC[h%AVC.length]+';font-size:'+Math.round(sz*.4)+'px">'+esc(ini)+'</span>'}
@@ -982,7 +1081,7 @@ const normU=u=>NOR(u).replace(/\s+/g," ").trim().replace(/^GUARDIA\s*([AB])$/,"G
 function showLogin(){$("login").classList.toggle("hide",!!S.guard);$("gtag").classList.toggle("hide",!S.guard);$("gtag").textContent=S.guard?"Guardia "+S.guard:"";$("sesT").textContent=S.guard?"Sesión: Guardia "+S.guard:"Sesión"}
 $("lgo").onclick=()=>{const u=normU($("lu").value);if(GUARDS[u]&&GUARDS[u]===hp($("lpw").value)){S.guard=u.slice(-1);save();$("lpw").value="";showLogin();render();autoSync();toast("Bienvenido, Guardia "+S.guard)}else{toast("Usuario o contraseña incorrectos");$("lpw").value=""}};
 $("lpw").addEventListener("keydown",e=>{if(e.key==="Enter")$("lgo").click()});
-$("logout").onclick=async()=>{if(!await ask("¿Cerrar sesión?","<p>Para volver a entrar se pedirá el usuario y la contraseña de la guardia. Los registros no se borran.</p>","Cerrar sesión"))return;S.guard="";save();showLogin()};
+$("logout").onclick=showBye;
 $("lreq").onclick=()=>$("reqBox").classList.toggle("hide");
 $("rqgo").onclick=e=>{const d={nombre:$("rqn").value.trim(),empresa:$("rqe").value.trim(),correo:$("rqc").value.trim(),celular:$("rqt").value.trim(),motivo:$("rqm").value.trim()};
  if(!d.nombre||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)){toast("Escribe tu nombre y un correo válido");return}
@@ -999,15 +1098,15 @@ $("spin").onclick=()=>{if(hp($("mpin").value)!==MASTER){toast("Código maestro i
  S.pin=hp(v);markCfg();unlocked=true;try{sessionStorage.setItem("kpiU",S.pin)}catch(e){}$("mpin").value="";$("npin").value="";save();autoSync();toast("Código de acceso cambiado")};
 
 /* ---------- filtros y agregados ---------- */
-function filt(skipG){const h=$("fs").value,p=$("fp").value,d=$("fd").value,u=$("fh").value,g=skipG?"":$("fg").value,gu=$("fgu").value;return S.recs.filter(r=>(!h||r.sondaje===h)&&(!p||r.persona===p)&&(!d||r.fecha>=d)&&(!u||r.fecha<=u)&&(!g||role(r.persona)===g)&&(!gu||r.guardia===gu))}
+function filt(skipG){const h=$("fs").value,p=$("fp").value,d=$("fd").value,u=$("fh").value,g=skipG?"":$("fg").value,gu=$("fgu").value,kk=$("fk").value;return S.recs.filter(r=>(!h||r.sondaje===h)&&(!p||r.persona===p)&&(!kk||r.kpi===kk)&&(!d||r.fecha>=d)&&(!u||r.fecha<=u)&&(!g||role(r.persona)===g)&&(!gu||r.guardia===gu))}
 function agg(list,key){const m=new Map();list.forEach(r=>{const k=typeof key==="function"?key(r):r[key];m.set(k,(m.get(k)||0)+r.cantidad)});return m}
 function kpiCols(){const cols=S.kpis.map(k=>({n:k.n,u:TIPOS[k.t].u}));S.recs.forEach(r=>{if(!cols.some(c=>c.n===r.kpi))cols.push({n:r.kpi,u:r.unidad})});return cols}
 function sumBy(list,keyField,keyVal,kpi){let s=0;list.forEach(r=>{if(r[keyField]===keyVal&&r.kpi===kpi)s+=r.cantidad});return s}
-$("fclr").onclick=()=>{["fs","fp","fd","fh","fg","fgu"].forEach(i=>$(i).value="");render()};
+$("fclr").onclick=()=>{["fs","fp","fd","fh","fgu","fk"].forEach(i=>$(i).value="");$("fg").value=RMODE==="p"?"":RMODE;render()};
 
 /* ---------- gráficos (canvas) ---------- */
 function themeC(){const g=getComputedStyle(document.documentElement),v=n=>g.getPropertyValue(n).trim();return{bg:v("--card"),ink:v("--ink"),mut:v("--mut"),line:v("--line"),acc:v("--acc"),goal:v("--acc2"),ok:v("--ok"),bad:v("--bad")}}
-const LIGHT={bg:"#ffffff",ink:"#1d2428",mut:"#66727a",line:"#d3d9dc",acc:"#0e6b73",goal:"#c98a0b",ok:"#2f7d4f",bad:"#b3392b"};
+const LIGHT={bg:"#ffffff",ink:"#1d2428",mut:"#66727a",line:"#d2ddd7",acc:"#1f7a55",goal:"#c98a0b",ok:"#2f7d4f",bad:"#b3392b"};
 function hbar(cv,labels,vals,o){o=o||{};
  const dpr=o.dpr||window.devicePixelRatio||1,W=o.w||Math.max(280,cv.parentElement.clientWidth-28),rowH=28,top=o.title?34:8,H=Math.max(70,top+Math.max(1,labels.length)*rowH+(o.goal?26:10));
  cv.width=W*dpr;cv.height=H*dpr;if(!o.w){cv.style.height=H+"px"}
@@ -1040,7 +1139,7 @@ function vbar(cv,labels,vals,o){o=o||{};
   c.textAlign="center";c.fillStyle=C.ink;if(vals[i]&&(n<=16||i%every===0))c.fillText(fmt(vals[i]),x+w/2,H-bot-h-9);
   if(i%every===0){c.fillStyle=C.mut;const parts=String(l).split("\n");parts.forEach((p,j)=>c.fillText(p,x+w/2,H-bot+13+j*13))}});
  c.textAlign="left";return H}
-const PAL=["#0e6b73","#e0a526","#2b6cb0","#b3392b","#2f7d4f","#6b4fa0","#d9668f","#5a7684","#8fb339","#c46a1b"];
+const PAL=["#1f7a55","#d9a92e","#2b6cb0","#b3392b","#2f7d4f","#7a5aa6","#d9668f","#5a7684","#8fb339","#c46a1b"];
 /* dona con leyenda (estilo panel) */
 function donut(cv,labels,vals,o){o=o||{};const dpr=o.dpr||window.devicePixelRatio||1,W=o.w||Math.max(280,cv.parentElement.clientWidth-28);
  const items=labels.map((l,i)=>[l,vals[i]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);let L=items.slice(0,7);if(items.length>7)L.push(["Otros",items.slice(7).reduce((a,x)=>a+x[1],0)]);
@@ -1077,14 +1176,25 @@ function scatter(cv,labels,vals,o){o=o||{};const dpr=o.dpr||window.devicePixelRa
  P.forEach((p,i)=>{const px=X(p.x),py=Y(p.y);c.beginPath();c.arc(px,py,6,0,Math.PI*2);c.fillStyle=PAL[i%PAL.length];c.fill();c.strokeStyle="#fff";c.lineWidth=1.5;c.stroke();
   c.font="bold 11px Barlow, Arial";const t=p.l,tw=c.measureText(t).width+8,lx=Math.min(Math.max(px,tw/2+2),W-tw/2-2);c.fillStyle="rgba(224,165,38,.18)";c.fillRect(lx-tw/2,py-24,tw,15);c.fillStyle=C.ink;c.textAlign="center";c.fillText(t,lx,py-16.5)});
  c.textAlign="left";return H}
-const DRAW={h:hbar,v:vbar,d:donut,g:gauge,s:scatter};
+/* barras agrupadas horizontales: vals = [{n:"Serie",c:"#color",v:[...]}] */
+function gbar(cv,labels,ser,o){o=o||{};const dpr=o.dpr||window.devicePixelRatio||1,W=o.w||Math.max(280,cv.parentElement.clientWidth-28),k=ser.length,bh=12,rowH=k*bh+14,top=(o.title?34:8)+22,H=Math.max(90,top+Math.max(1,labels.length)*rowH+8);
+ cv.width=W*dpr;cv.height=H*dpr;if(!o.w)cv.style.height=H+"px";const c=cv.getContext("2d"),C=o.colors||themeC();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=C.bg;c.fillRect(0,0,W,H);c.textBaseline="middle";
+ if(o.title){c.fillStyle=C.ink;c.font="bold 16px Barlow, Arial, sans-serif";c.fillText(o.title,8,17)}
+ c.font="12px Barlow, Arial";let lx=8;ser.forEach(s2=>{c.fillStyle=s2.c;c.fillRect(lx,top-16,12,10);c.fillStyle=C.ink;c.fillText(s2.n,lx+16,top-11);lx+=c.measureText(s2.n).width+34});
+ if(!labels.length){c.fillStyle=C.mut;c.fillText("Sin datos para este filtro",8,top+14);return H}
+ c.font="13px Barlow, Arial";const lw=Math.min(W*.3,Math.max(...labels.map(l=>c.measureText(l).width))+10),x0=lw+6,x1=W-54,mx=Math.max(1,...ser.flatMap(s2=>s2.v.map(v=>+v||0)));
+ labels.forEach((l,i)=>{const y=top+i*rowH;c.fillStyle=C.ink;c.textAlign="right";c.font="bold 12px Barlow, Arial";c.fillText(l,x0-6,y+rowH/2-2);c.textAlign="left";c.font="11px Barlow, Arial";
+  ser.forEach((s2,j)=>{const v=+s2.v[i]||0,w=Math.max(v?2:0,(x1-x0)*v/mx),yy=y+4+j*bh;c.fillStyle=s2.c;c.fillRect(x0,yy,w,bh-2);c.fillStyle=C.ink;c.fillText(v?fmt(v):"–",x0+w+4,yy+bh/2-1)});
+  c.strokeStyle=C.line;c.beginPath();c.moveTo(x0,y+rowH-1);c.lineTo(x1,y+rowH-1);c.stroke()});return H}
+const DRAW={h:hbar,v:vbar,d:donut,g:gauge,s:scatter,m:gbar};
 /* ---------- render ---------- */
 function render(){
  grpOpts($("rp"),S.people);opts($("rs"),S.holes);opts($("sr"),S.people);
  const own=S.me&&!unlocked;
  $("me").innerHTML='<option value="">Compartido / supervisor (todos)</option>'+[...new Set(S.roster.concat(S.people,S.me?[S.me]:[]))].map(p=>'<option'+(p===S.me?' selected':'')+'>'+esc(p)+'</option>').join('');
  if(own){$("rp").innerHTML='<option>'+esc(S.me)+'</option>';$("rp").value=S.me}$("rp").disabled=!!own;
- opts($("fs"),S.holes,"Todos los sondajes");opts($("fp"),S.people,"Todas las personas");
+ opts($("fs"),S.holes,"Todos los sondajes");opts($("fp"),S.people,"Todas las personas");opts($("fk"),S.kpis.map(k=>k.n),"Todas las actividades");
+ {const dl=$("pqL");if(dl)dl.innerHTML=[...new Set(S.roster.concat(S.people))].map(p=>'<option value="'+esc(p)+'">').join('')}
  const ck=$("rk").value;$("rk").innerHTML=S.kpis.map(k=>'<option value="'+esc(k.n)+'">'+esc(k.n)+' ('+TIPOS[k.t].u+')</option>').join('');if(kpiOf(ck))$("rk").value=ck;
  if(!$("rf").value)$("rf").value=today();if(!$("sf").value){$("sf").value=today();}
  formFields();
@@ -1115,9 +1225,27 @@ function ritmo(ref){const w=wk(ref),el=Math.round((D(ref)-D(w))/864e5)+1,out=[];
  [...new Set(S.people.concat(S.me?[S.me]:[]))].forEach(p=>{const mine=S.recs.filter(r=>r.persona===p&&r.fecha>=since&&r.fecha<=ref);
   S.kpis.filter(k=>k.ms>0&&mine.some(r=>r.kpi===k.n)).forEach(k=>{const done=mine.filter(r=>r.kpi===k.n&&wk(r.fecha)===w).reduce((a,r)=>a+r.cantidad,0),exp=k.ms*el/7;if(done<exp)out.push({p,k:k.n,u:TIPOS[k.t].u,done,exp,ms:k.ms})})});return{el,out}}
 let RD={charts:[]};
-function rc(kind,cv,labels,vals,o,title){o=o||{};DRAW[kind](cv,labels,vals,o);RD.charts.push({kind,labels:labels.slice(),vals:vals.slice(),goal:o.goal,unit:o.unit,title:title||o.title||""})}
+function rc(kind,cv,labels,vals,o,title){o=o||{};DRAW[kind](cv,labels,vals,o);RD.charts.push({kind,labels:labels.slice(),vals:vals.map(x=>x&&x.v?Object.assign({},x,{v:x.v.slice()}):x),goal:o.goal,unit:o.unit,title:title||o.title||""})}
 const mL=m=>["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"][+m.slice(5,7)-1]+" "+m.slice(2,4);
+let RMODE="";
+document.querySelectorAll("#segR button").forEach(b=>b.onclick=()=>{RMODE=b.dataset.g;$("fg").value=RMODE==="p"?"":RMODE;document.querySelectorAll("#segR button").forEach(x=>x.classList.toggle("on",x===b));renderRes()});
+function renderPerfRes(){RD={charts:[]};const d=$("fd").value,u=$("fh").value,hs=$("fs").value;
+ const P=S.perf.filter(p=>(!d||p.fecha>=d)&&(!u||p.fecha<=u)&&(!hs||p.sondaje===hs));
+ const E=estado().filter(e=>(!hs||e.s===hs)&&(e.perf!=null||e.asana||e.log)),Ep=E.filter(e=>e.perf!=null);
+ const mT=P.reduce((a,p)=>a+(+p.total||0),0),ftT=E.reduce((a,e)=>a+(e.ftraer||0),0),flT=E.reduce((a,e)=>a+(e.flog||0),0),pr=Ep.filter(e=>e.prof),av=pr.length?pr.reduce((a,e)=>a+Math.min(1,e.perf/e.prof),0)/pr.length:0;
+ $("pkT").innerHTML=[["Metros perforados",mT],["Sondajes",E.length],["Máquinas",new Set(P.map(p=>p.ex)).size],["Turnos reportados",new Set(P.map(p=>p.fecha+p.turno)).size],["Falta traer a ASANA",ftT],["Falta loguear",flT]].map(x=>'<div class="tile"><b>'+fmt(x[1])+'</b><span>'+x[0]+'</span></div>').join('');
+ rc("g",$("pgAv"),[pr.length+" sondajes con profundidad programada"],[av],{title:"Avance promedio vs programado"},"Avance promedio vs programado");
+ {const tm=agg(P.map(p=>Object.assign({},p,{cantidad:+p.total||0})),p=>/^N/.test(String(p.turno))?"Turno noche":"Turno día");rc("d",$("pdTur"),[...tm.keys()],[...tm.values()],{title:"Metros por turno",unit:"m"},"Metros por turno")}
+ rc("m",$("pgCmp"),E.map(e=>e.s),[{n:"Perforado",c:"#1f7a55",v:E.map(e=>e.perf||0)},{n:"En ASANA",c:"#d9a92e",v:E.map(e=>e.asana||0)},{n:"Logueado",c:"#2b6cb0",v:E.map(e=>e.log||0)}],{},"Perforado vs ASANA vs logueado (m)");
+ const EF=E.filter(e=>(e.ftraer||0)>0||e.flog>0);rc("m",$("pgFal"),EF.map(e=>e.s),[{n:"Falta traer a ASANA",c:"#c98a0b",v:EF.map(e=>e.ftraer||0)},{n:"Falta loguear",c:"#b3392b",v:EF.map(e=>e.flog||0)}],{},"Faltante por sondaje (m)");
+ rc("h",$("pgPrg"),pr.map(e=>e.s),pr.map(e=>Math.round(e.perf/e.prof*1000)/10),{goal:100},"Avance contra profundidad programada (%)");
+ {const dm2=agg(P.map(p=>Object.assign({},p,{cantidad:+p.total||0})),"fecha"),dl=[...dm2.keys()].sort().slice(-21);rc("v",$("pgDia"),dl.map(dm),dl.map(x=>dm2.get(x)),{},"Metros perforados por día")}
+ {const mq=agg(P.map(p=>Object.assign({},p,{cantidad:+p.total||0})),p=>p.ex+" "+p.maq),L=[...mq.entries()].sort((a,b)=>b[1]-a[1]);rc("h",$("pgMaq"),L.map(x=>x[0]),L.map(x=>x[1]),{},"Metros perforados por máquina")}
+ $("rpT").innerHTML=E.length?'<tr><th>Sondaje</th><th>Perforado</th><th>Programado</th><th>Avance</th><th>En ASANA</th><th>Falta traer</th><th>Logueado</th><th>Falta loguear</th><th>Estado</th></tr>'+E.map(e=>{const pc=e.perf!=null&&e.prof?e.perf/e.prof:null;return'<tr><td><b>'+esc(e.s)+'</b></td><td>'+(e.perf!=null?fmt(e.perf):"–")+'</td><td>'+(e.prof?fmt(e.prof):"–")+'</td><td class="'+(pc==null?"":pc>=1?"ok":pc>=.7?"mid":"")+'">'+(pc!=null?Math.round(pc*100)+"%":"–")+'</td><td>'+(e.asana?fmt(e.asana):"–")+'</td><td class="'+(e.ftraer>0?"mid":"")+'">'+(e.ftraer!=null?fmt(e.ftraer):"–")+'</td><td>'+(e.log?fmt(e.log):"–")+'</td><td class="'+(e.flog>0?"low":"")+'">'+(e.asana?fmt(e.flog):"–")+'</td><td class="'+(e.estLog==="FALTA"?"low":e.estLog==="AL DÍA"?"ok":"")+'">'+e.estLog+'</td></tr>'}).join(''):'<tr><td>Sin datos de perforación en este periodo.</td></tr>'}
 function renderRes(){
+ const PM=RMODE==="p";$("rPerf").classList.toggle("hide",!PM);$("rNorm").classList.toggle("hide",PM);["fpW","fuW"].forEach(i=>$(i).classList.toggle("hide",PM));$("fgu").parentElement.classList.toggle("hide",PM);
+ if(PM){renderPerfRes();return}
+ if(PSEL)renderPersona(PSEL);
  RD={charts:[]};const G=$("fg").value,GU=$("fgu").value,inG=p=>!G||role(p)===G;
  const rt=ritmo(today());rt.out=rt.out.filter(x=>inG(x.p));$("alertAll").innerHTML=rt.el<4?'<p class="mut" style="margin:0">Las alertas empiezan el domingo (mitad de la semana jueves–miércoles). Hoy es el día '+rt.el+' de 7.</p>':rt.out.length?'<div class="wrap"><table><tr><th>Persona</th><th class="l">Actividad</th><th>Lleva</th><th>Debería llevar</th><th>Meta semana</th></tr>'+rt.out.sort((a,b)=>a.done/a.ms-b.done/b.ms).map(x=>'<tr><td>'+esc(x.p)+'</td><td class="l">'+esc(x.k)+'</td><td class="low">'+fmt(x.done)+' '+x.u+'</td><td>'+fmt(Math.ceil(x.exp))+'</td><td>'+fmt(x.ms)+'</td></tr>').join('')+'</table></div><p class="mut">Día '+rt.el+' de 7. Solo se evalúan las actividades que cada persona hizo en las últimas semanas.</p>':'<p style="margin:0">✅ Todos van al ritmo de su meta semanal (día '+rt.el+' de 7).</p>';
  const f=filt(),u=$("fu").value,fu=f.filter(r=>r.unidad===u),un={m:"metros",cajas:"cajas",muestras:"muestras",horas:"horas"}[u];
@@ -1172,13 +1300,14 @@ function renderRes(){
 function matrix(el,rows,key,f){const cols=kpiCols().filter(c=>f.some(r=>r.kpi===c.n));
  if(!cols.length){el.innerHTML='<tr><td>Sin datos para este filtro.</td></tr>';return}
  el.innerHTML='<tr><th>'+(key==="persona"?"Persona":"Sondaje")+'</th>'+cols.map(k=>'<th>'+esc(k.n)+'<br>('+k.u+')</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+esc(r)+'</td>'+cols.map(k=>{const v=sumBy(f,key,r,k.n);return'<td>'+(v?fmt(v):"–")+'</td>'}).join('')+'</tr>').join('')}
-["fs","fp","fd","fh","fu","mw","mk","mper","mdd","fg","fgu"].forEach(i=>$(i).onchange=renderRes);
+["fs","fp","fd","fh","fu","mw","mk","mper","mdd","fg","fgu","fk"].forEach(i=>$(i).onchange=renderRes);
+$("fk").addEventListener("change",()=>{const k=kpiOf($("fk").value);if(k)$("fu").value=TIPOS[k.t].u;renderRes()});
 ["rp","rs"].forEach(i=>$(i).onchange=render);
 $("rf").onchange=render;
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(unlocked&&$("res").classList.contains("on"))renderRes()},200)});
 
 /* ---------- Excel ---------- */
-const HF={type:"pattern",pattern:"solid",fgColor:{argb:"FF1F2A30"}},HFont={bold:true,color:{argb:"FFFFFFFF"}};
+const HF={type:"pattern",pattern:"solid",fgColor:{argb:"FF10241B"}},HFont={bold:true,color:{argb:"FFFFFFFF"}};
 const thin={style:"thin",color:{argb:"FFBFC7CB"}},BRD={top:thin,left:thin,bottom:thin,right:thin};
 const xd=f=>{const[y,m,d]=f.split("-").map(Number);return new Date(Date.UTC(y,m-1,d))};
 function sheetTable(ws,headers,rows,widths,numFmts){
@@ -1191,19 +1320,19 @@ function chartImg(kind,labels,vals,o){const cv=document.createElement("canvas");
 const pImg=(k,l,v,o)=>chartImg(k,l,v,Object.assign({jpg:1,dpr:1.6},o));
 function pivotRows(keys,key,cols){return keys.map(k=>[k].concat(cols.map(c=>Math.round(sumBy(S.recs,key,k,c.n)*100)/100||null)).concat([null]))}
 async function buildDashboard(){
- const wb=new ExcelJS.Workbook();wb.creator="KPI GEOLOGIA";wb.created=new Date();
+ const wb=new ExcelJS.Workbook();wb.creator="OreLog";wb.created=new Date();
  const R=S.recs.slice().sort((a,b)=>(a.fecha+(a.hi||"")).localeCompare(b.fecha+(b.hi||""))),cols=kpiCols().filter(c=>R.some(r=>r.kpi===c.n)),wN=wk(today());
  const tot=u=>R.filter(r=>r.unidad===u).reduce((a,r)=>a+r.cantidad,0);
  // Dashboard (diseño tipo panel: banda, tarjetas KPI, gráficas, ranking y mapa de calor)
- const ds=wb.addWorksheet("Dashboard",{views:[{showGridLines:false}],properties:{tabColor:{argb:"FF0E6B73"}},pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.3,right:0.3,top:0.4,bottom:0.4,header:0.2,footer:0.2}}});
+ const ds=wb.addWorksheet("Dashboard",{views:[{showGridLines:false}],properties:{tabColor:{argb:"FF1F7A55"}},pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.3,right:0.3,top:0.4,bottom:0.4,header:0.2,footer:0.2}}});
  for(let i=1;i<=12;i++)ds.getColumn(i).width=14.5;
  const fillC=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}});
- for(let r=1;r<=3;r++)for(let c=1;c<=12;c++)ds.getCell(r,c).fill=fillC(r<3?"FF1F2A30":"FF0E6B73");
- ds.mergeCells("A1:L2");const t1=ds.getCell("A1");t1.value="KPI GEOLOGIA — Dashboard de rendimiento";t1.font={bold:true,size:22,color:{argb:"FFFFFFFF"}};t1.alignment={vertical:"middle",indent:1};ds.getRow(1).height=24;ds.getRow(2).height=24;
+ for(let r=1;r<=3;r++)for(let c=1;c<=12;c++)ds.getCell(r,c).fill=fillC(r<3?"FF10241B":"FF1F7A55");
+ ds.mergeCells("A1:L2");const t1=ds.getCell("A1");t1.value="OreLog — Dashboard de rendimiento";t1.font={bold:true,size:22,color:{argb:"FFFFFFFF"}};t1.alignment={vertical:"middle",indent:1};ds.getRow(1).height=24;ds.getRow(2).height=24;
  const gA=R.filter(r=>r.guardia==="A").length,gB=R.filter(r=>r.guardia==="B").length;
  ds.mergeCells("A3:L3");const t3=ds.getCell("A3");t3.value="Generado el "+dmy(today())+"   ·   Semana actual: "+wkLL(wN)+"   ·   "+R.length+" registros"+(gA||gB?"   ·   Guardia A: "+gA+"   ·   Guardia B: "+gB:"");t3.font={color:{argb:"FFFFFFFF"},size:11};t3.alignment={vertical:"middle",indent:1};ds.getRow(3).height=22;
  const RW=R.filter(r=>wk(r.fecha)===wN),totW=u=>RW.filter(r=>r.unidad===u).reduce((a,r)=>a+r.cantidad,0);
- const cards=[["METROS",tot("m"),totW("m"),"FF0E6B73"],["CAJAS",tot("cajas"),totW("cajas"),"FFC98A0B"],["MUESTRAS",tot("muestras"),totW("muestras"),"FF2B6CB0"],["HORAS",tot("horas"),totW("horas"),"FF6B4FA0"],["REGISTROS",R.length,RW.length,"FF2F7D4F"],["PERSONAL",new Set(R.map(r=>r.persona)).size,new Set(RW.map(r=>r.persona)).size,"FF1F2A30"]];
+ const cards=[["METROS",tot("m"),totW("m"),"FF1F7A55"],["CAJAS",tot("cajas"),totW("cajas"),"FFC98A0B"],["MUESTRAS",tot("muestras"),totW("muestras"),"FF2B6CB0"],["HORAS",tot("horas"),totW("horas"),"FF7A5AA6"],["REGISTROS",R.length,RW.length,"FF2F7D4F"],["PERSONAL",new Set(R.map(r=>r.persona)).size,new Set(RW.map(r=>r.persona)).size,"FF10241B"]];
  cards.forEach((t,i)=>{const c1=i*2+1;[5,6,7].forEach(r=>ds.mergeCells(r,c1,r,c1+1));const h=ds.getCell(5,c1),v=ds.getCell(6,c1),w=ds.getCell(7,c1);
   h.value=t[0];h.font={bold:true,size:10,color:{argb:"FFFFFFFF"}};h.fill=fillC(t[3]);
   v.value=Math.round(t[1]*100)/100;v.numFmt="#,##0.##";v.font={bold:true,size:24,color:{argb:t[3]}};
@@ -1231,7 +1360,7 @@ async function buildDashboard(){
   (()=>{const pc=by(Rc,"persona").sort((a,b)=>b[1]-a[1]);return chartImg("h",pc.map(x=>x[0]),pc.map(x=>x[1]),{title:"Cajas por persona (carguío, traslado y chip)"})})()];
  let row=9;
  for(let i=0;i<charts.length;i+=2){let mh=0;[charts[i],charts[i+1]].forEach((ch,j)=>{if(!ch)return;const id=wb.addImage({base64:ch.b64,extension:"png"});ds.addImage(id,{tl:{col:j*6,row:row-1},ext:{width:620,height:ch.h}});mh=Math.max(mh,ch.h)});row+=Math.ceil(mh/20)+2}
- const secT=(txt)=>{ds.mergeCells(row,1,row,12);const c=ds.getCell(row,1);c.value=txt;c.font={bold:true,size:14,color:{argb:"FFFFFFFF"}};c.fill=fillC("FF1F2A30");c.alignment={vertical:"middle",indent:1};ds.getRow(row).height=24;row++};
+ const secT=(txt)=>{ds.mergeCells(row,1,row,12);const c=ds.getCell(row,1);c.value=txt;c.font={bold:true,size:14,color:{argb:"FFFFFFFF"}};c.fill=fillC("FF10241B");c.alignment={vertical:"middle",indent:1};ds.getRow(row).height=24;row++};
  const hdr=(cells)=>{const hr=ds.getRow(row);cells.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.fill=HF;c.font=HFont;c.border=BRD;c.alignment={wrapText:true,horizontal:"center",vertical:"middle"}});hr.height=32;row++};
  // Ranking semana actual
  secT("Ranking de la semana actual ("+wkLL(wN)+")");
@@ -1240,7 +1369,7 @@ async function buildDashboard(){
  hdr(["#","Persona","","Grupo","Guardia","Metros","Cajas","Registros",(lgK||"Meta")+" % meta"]);
  const rk0=row;
  if(rk.length){rk.forEach((x,i)=>{const r2=ds.getRow(row);ds.mergeCells(row,2,row,3);const vals=[i+1,x[0],null,x[1],x[2],Math.round(x[3]*100)/100,x[4],x[5],x[6]];vals.forEach((v,j)=>{const c=r2.getCell(j+1);if(j!==2)c.value=v;c.border=BRD;c.alignment={horizontal:j===1?"left":"center",vertical:"middle"};if(i%2)c.fill=fillC("FFF4F6F6")});r2.getCell(6).numFmt="#,##0.##";r2.getCell(9).numFmt="0%";row++});
-  ds.addConditionalFormatting({ref:"F"+rk0+":F"+(row-1),rules:[{type:"dataBar",priority:1,cfvo:[{type:"num",value:0},{type:"max"}],color:{argb:"FF0E6B73"},gradient:false}]});
+  ds.addConditionalFormatting({ref:"F"+rk0+":F"+(row-1),rules:[{type:"dataBar",priority:1,cfvo:[{type:"num",value:0},{type:"max"}],color:{argb:"FF1F7A55"},gradient:false}]});
   ds.addConditionalFormatting({ref:"G"+rk0+":G"+(row-1),rules:[{type:"dataBar",priority:2,cfvo:[{type:"num",value:0},{type:"max"}],color:{argb:"FFC98A0B"},gradient:false}]});
   if(lgMs)ds.addConditionalFormatting({ref:"I"+rk0+":I"+(row-1),rules:[{type:"iconSet",priority:3,iconSet:"3TrafficLights1",cfvo:[{type:"num",value:0},{type:"num",value:0.7},{type:"num",value:1}]}]})}
  else{ds.getCell(row,1).value="Sin registros esta semana.";row++}
@@ -1250,7 +1379,7 @@ async function buildDashboard(){
  secT("Mapa de calor: metros por persona y día (últimos "+dH.length+" días con registros)");
  if(dH.length){hdr(["Persona",""].concat(dH.map(dm)));const h0=row;
   pH.forEach(p=>{const r2=ds.getRow(row);ds.mergeCells(row,1,row,2);r2.getCell(1).value=p;r2.getCell(1).border=BRD;dH.forEach((d,j)=>{const v=Rm.filter(r=>r.persona===p&&r.fecha===d).reduce((a,r)=>a+r.cantidad,0),c=r2.getCell(j+3);c.value=v?Math.round(v*100)/100:null;c.numFmt="#,##0.#";c.border=BRD;c.alignment={horizontal:"center"}});row++});
-  if(pH.length)ds.addConditionalFormatting({ref:"C"+h0+":"+String.fromCharCode(66+dH.length)+(row-1),rules:[{type:"colorScale",priority:4,cfvo:[{type:"min"},{type:"percentile",value:50},{type:"max"}],color:[{argb:"FFF4F7F7"},{argb:"FF9CCFD2"},{argb:"FF0E6B73"}]}]})}
+  if(pH.length)ds.addConditionalFormatting({ref:"C"+h0+":"+String.fromCharCode(66+dH.length)+(row-1),rules:[{type:"colorScale",priority:4,cfvo:[{type:"min"},{type:"percentile",value:50},{type:"max"}],color:[{argb:"FFF1F7F4"},{argb:"FFB7DCC9"},{argb:"FF1F7A55"}]}]})}
  else{ds.getCell(row,1).value="Sin metros registrados.";row++}
  row++;
  // Meta semana actual (tabla en dashboard)
@@ -1267,7 +1396,7 @@ async function buildDashboard(){
  // pivotes
  const pv=(name,label,keys,key)=>{const ws=wb.addWorksheet(name);const rows=keys.map(k=>[k].concat(cols.map(c=>Math.round(R.filter(r=>(typeof key==="function"?key(r):r[key])===k&&r.kpi===c.n).reduce((a,r)=>a+r.cantidad,0)*100)/100||null)));
   sheetTable(ws,[label].concat(cols.map(c=>c.n+" ("+c.u+")")),rows,[24].concat(cols.map(()=>13)),[null].concat(cols.map(()=>"#,##0.##")));
-  if(rows.length)cols.forEach((c,i)=>{const L=ws.getColumn(i+2).letter;ws.addConditionalFormatting({ref:L+"2:"+L+(rows.length+1),rules:[{type:"dataBar",priority:i+1,cfvo:[{type:"num",value:0},{type:"max"}],color:{argb:c.u==="m"?"FF0E6B73":c.u==="cajas"?"FFC98A0B":"FF2B6CB0"},gradient:false}]})});
+  if(rows.length)cols.forEach((c,i)=>{const L=ws.getColumn(i+2).letter;ws.addConditionalFormatting({ref:L+"2:"+L+(rows.length+1),rules:[{type:"dataBar",priority:i+1,cfvo:[{type:"num",value:0},{type:"max"}],color:{argb:c.u==="m"?"FF1F7A55":c.u==="cajas"?"FFC98A0B":"FF2B6CB0"},gradient:false}]})});
   return ws};
  const peopleK=[...new Set(S.people.concat(R.map(r=>r.persona)))].filter(p=>R.some(r=>r.persona===p));
  pv("Por persona","Persona",peopleK,"persona");
@@ -1296,7 +1425,7 @@ function frase(kpi,recs){
  const notas=[...new Set(recs.map(r=>r.nota).filter(Boolean))];
  return "Se realizó "+v+" "+son+"."+(notas.length?" "+notas.join(". ")+(/[.!?]$/.test(notas[notas.length-1])?"":"."):"")}
 async function buildDaily(){
- const wb=new ExcelJS.Workbook();wb.creator="KPI GEOLOGIA";
+ const wb=new ExcelJS.Workbook();wb.creator="OreLog";
  const dates=[...new Set(S.recs.map(r=>r.fecha).concat(Object.keys(S.sso).filter(f=>S.sso[f]&&S.sso[f].tema)))].sort();
  const all=S.people.join(" / ");
  if(!dates.length){const ws=wb.addWorksheet("Sin datos");ws.getCell("A1").value="Aún no hay registros.";}
@@ -1334,9 +1463,9 @@ $("xr").onclick=e=>{if(need())busy(e.target,async()=>dl(await buildDaily(),nR())
 $("share").onclick=e=>{if(!need())return;busy(e.target,async()=>{
  const all=await buildAll();
  const files=all.map(x=>new File([x.b],x.n,{type:XT}));
- if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:"Reporte KPI GEOLOGIA",text:"Reporte KPI GEOLOGIA al "+dmy(today())});return}catch(err){if(err.name==="AbortError")return}}
+ if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:"Reporte OreLog",text:"Reporte OreLog al "+dmy(today())});return}catch(err){if(err.name==="AbortError")return}}
  all.forEach((x,i)=>setTimeout(()=>dl(x.b,x.n),i*400));
- setTimeout(()=>{location.href="mailto:"+S.mails.map(encodeURIComponent).join(",")+"?subject="+encodeURIComponent("Reporte KPI GEOLOGIA "+dmy(today()))+"&body="+encodeURIComponent("Adjunto los reportes KPI GEOLOGIA al "+dmy(today())+" (Dashboard, Reporte diario, Reporte para gerencia y Perforación).")},1800);
+ setTimeout(()=>{location.href="mailto:"+S.mails.map(encodeURIComponent).join(",")+"?subject="+encodeURIComponent("Reporte OreLog "+dmy(today()))+"&body="+encodeURIComponent("Adjunto los reportes OreLog al "+dmy(today())+" (Dashboard, Reporte diario, Reporte para gerencia y Perforación).")},1800);
  toast("Se descargaron los Excel. Adjúntalos en el correo que se abrió.")})};
 
 /* ---------- IA LECTOR (lector automático por reglas) ---------- */
@@ -1386,9 +1515,9 @@ $("iaRead").onclick=()=>{const txt=$("iat").value;
 /* ---------- ESTADO DE PERFORACIÓN ---------- */
 const val=t=>{const i=t.indexOf(":");return(i>=0?t.slice(i+1):t.replace(/^\S+\s*/,"")).trim()};
 const numAfter=(n,re)=>{const m=n.replace(re,"").match(/-?\d+(?:\.\d+)?/);return m?+m[0]:""};
-const waClean=x=>String(x).replace(/\r/g,"").replace(/\*([^*\n]+)\*/g,"$1").replace(/(^|\s)_([^_\n]+)_(?=\s|$|[:.,])/g,"$1$2").replace(/~([^~\n]+)~/g,"$1");
+const waClean=x=>String(x).replace(/\r/g,"").replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g,"").replace(/[\u00A0\u2007\u202F]/g," ").split("\n").map(l=>{let t=l.trim();const bul=/^[*•·]\s+\S/.test(t)&&!/\*\s*$/.test(t);if(bul)t=t.replace(/^[*•·]\s+/,"");t=t.replace(/\*+/g,"").replace(/(^|\s)_+|_+(?=\s|$|[:.,])/g,"$1").replace(/~+/g,"").trim();return bul?"* "+t:t}).join("\n");
 function parsePerf(txt){const out={fecha:"",turno:"",sup:[],items:[]};let cur=null,inSup=false;
- waClean(txt).split("\n").forEach(L=>{let t=L.trim();if(!t)return;if(/^[•·]/.test(t))t="* "+t.slice(1);const n=nfix(t);let m;
+ waClean(txt).split("\n").forEach(L=>{let t=L.trim();if(!t)return;const n=nfix(t);let m;
   if(/^\(?\s*EX\s*-?\s*\d+/.test(n)){inSup=false;m=n.match(/^\(?\s*EX\s*-?\s*(\d+)\s*\)?\s*(.*)$/);cur={ex:"EX-"+m[1],maq:m[2].replace(/^(MAQUINA|EQUIPO)\s*:?\s*/,"").replace(/\*/g,"").trim(),ayud:[],casing:[],obs:[],oper:"",plat:"",sondaje:"",nivel:"",inc:"",az:"",prof:"",fase:"",linea:"",inicio:"",final:"",total:"",este:"",norte:"",zona:"",cota:"",mina:""};out.items.push(cur);return}
   if(!cur){if((m=n.match(/^TURNO\s*:?\s*([A-Z]+)/))){out.turno=m[1];inSup=false;return}
    if((m=n.match(/^FECHA\s*:?\s*(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))){const y=m[3].length===2?"20"+m[3]:m[3];out.fecha=y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");inSup=false;return}
@@ -1498,26 +1627,26 @@ $("qq").addEventListener("keydown",e=>{if(e.key==="Enter")$("qgo").click()});
 const cellV=t=>{t=String(t).replace(/\s+/g," ").trim();if(t==="–"||t==="")return null;if(/^-?[\d,]+(\.\d+)?$/.test(t))return+t.replace(/,/g,"");return t};
 function tableRows(el){return[...el.rows].map(tr=>[...tr.cells].map(td=>cellV(td.innerText)))}
 async function buildGerencia(){renderRes();renderPer();
- const wb=new ExcelJS.Workbook();wb.creator="KPI GEOLOGIA";wb.created=new Date();
+ const wb=new ExcelJS.Workbook();wb.creator="OreLog";wb.created=new Date();
  const P=wb.addWorksheet("Portada",{views:[{showGridLines:false}]});P.getColumn(1).width=28;P.getColumn(2).width=50;
- P.getCell("A1").value="KPI GEOLOGIA — Reporte para gerencia";P.getCell("A1").font={bold:true,size:20,color:{argb:"FF1F2A30"}};
+ P.getCell("A1").value="OreLog — Reporte para gerencia";P.getCell("A1").font={bold:true,size:20,color:{argb:"FF10241B"}};
  const sel=id=>{const e=$(id);return e.options[e.selectedIndex]?e.options[e.selectedIndex].text:""};
  [["Generado",dmy(today())],["Grupo",sel("fg")],["Guardia",sel("fgu")],["Sondaje",sel("fs")],["Persona",sel("fp")],["Periodo",($("fd").value?dmy($("fd").value):"inicio")+" a "+($("fh").value?dmy($("fh").value):"hoy")],["Unidad de gráficos",sel("fu")]].forEach((r,i)=>{P.getCell(3+i,1).value=r[0];P.getCell(3+i,1).font={bold:true};P.getCell(3+i,2).value=r[1]});
- [...$("tiles").children].forEach((t,i)=>{P.getCell(12+i,1).value=t.querySelector("span").textContent;P.getCell(12+i,2).value=cellV(t.querySelector("b").textContent);P.getCell(12+i,2).font={bold:true,size:14,color:{argb:"FF0E6B73"}}});
+ [...$("tiles").children].forEach((t,i)=>{P.getCell(12+i,1).value=t.querySelector("span").textContent;P.getCell(12+i,2).value=cellV(t.querySelector("b").textContent);P.getCell(12+i,2).font={bold:true,size:14,color:{argb:"FF1F7A55"}}});
  const G=wb.addWorksheet("Gráficas",{views:[{showGridLines:false}]});for(let i=1;i<=12;i++)G.getColumn(i).width=14.5;
  let row=1;for(let i=0;i<RD.charts.length;i+=2){let mh=0;[RD.charts[i],RD.charts[i+1]].forEach((c,j)=>{if(!c)return;const im=chartImg(c.kind,c.labels,c.vals,{title:c.title,goal:c.goal});const id=wb.addImage({base64:im.b64,extension:"png"});G.addImage(id,{tl:{col:j*6,row:row-1},ext:{width:620,height:im.h}});mh=Math.max(mh,im.h)});row+=Math.ceil(mh/20)+2}
- [["Alertas","#alertAll table"],["Avance vs meta","#metaT"],["Persona x KPI","#mx"],["Sondaje x KPI","#mxs"],["Persona x dia","#mpd"],["Persona x semana","#mps"],["Estado perforacion","#estT"]].forEach(([nm,q])=>{const el=document.querySelector(q);if(!el||el.rows.length<2)return;const rows=tableRows(el),ws=wb.addWorksheet(nm);
+ [["Perforacion comparativo","#rpT"],["Alertas","#alertAll table"],["Avance vs meta","#metaT"],["Persona x KPI","#mx"],["Sondaje x KPI","#mxs"],["Persona x dia","#mpd"],["Persona x semana","#mps"],["Estado perforacion","#estT"]].forEach(([nm,q])=>{const el=document.querySelector(q);if(!el||el.rows.length<2)return;const rows=tableRows(el),ws=wb.addWorksheet(nm);
   sheetTable(ws,rows[0].map(x=>x==null?"":x),rows.slice(1),rows[0].map((x,i)=>i===0?26:15))});
  return wb.xlsx.writeBuffer()}
 const nG=()=>"KPI_GEOLOGIA_Reporte_gerencia_"+today()+".xlsx",nP=()=>"KPI_GEOLOGIA_Perforacion_"+today()+".xlsx";
-async function buildPerf(){const wb=new ExcelJS.Workbook();wb.creator="KPI GEOLOGIA";wb.created=new Date();const E=estado(),PF=S.perf.slice().sort((a,b)=>tKey(a).localeCompare(tKey(b))||a.ex.localeCompare(b.ex));
+async function buildPerf(){const wb=new ExcelJS.Workbook();wb.creator="OreLog";wb.created=new Date();const E=estado(),PF=S.perf.slice().sort((a,b)=>tKey(a).localeCompare(tKey(b))||a.ex.localeCompare(b.ex));
  const n0=x=>x===""||x==null?null:+x;
  const R=wb.addWorksheet("Resumen",{views:[{showGridLines:false}]});for(let i=1;i<=12;i++)R.getColumn(i).width=14.5;
- R.mergeCells("A1:L1");R.getCell("A1").value="KPI GEOLOGIA — Estado de perforación";R.getCell("A1").font={bold:true,size:20,color:{argb:"FF1F2A30"}};
+ R.mergeCells("A1:L1");R.getCell("A1").value="OreLog — Estado de perforación";R.getCell("A1").font={bold:true,size:20,color:{argb:"FF10241B"}};
  const lk=PF.length?tKey(PF[PF.length-1]):"",LT=PF.filter(p=>tKey(p)===lk);
  R.mergeCells("A2:L2");R.getCell("A2").value="Generado el "+dmy(today())+(LT.length?" · Último turno reportado: "+dmy(LT[0].fecha)+" "+LT[0].turno:"");R.getCell("A2").font={color:{argb:"FF66727A"}};
  const tiles=[["Sondajes",E.length],["Perforado último turno (m)",LT.reduce((a,p)=>a+(+p.total||0),0)],["Total perforado reportado (m)",PF.reduce((a,p)=>a+(+p.total||0),0)],["Falta traer a ASANA (m)",E.reduce((a,e)=>a+(e.ftraer||0),0)],["Falta loguear (m)",E.reduce((a,e)=>a+(e.flog||0),0)],["Máquinas",new Set(PF.map(p=>p.ex)).size]];
- tiles.forEach((t,i)=>{const c1=i*2+1;R.mergeCells(4,c1,4,c1+1);R.mergeCells(5,c1,5,c1+1);const a=R.getCell(4,c1),b=R.getCell(5,c1);a.value=Math.round(t[1]*100)/100;a.numFmt="#,##0.##";a.font={bold:true,size:20,color:{argb:"FF0E6B73"}};b.value=t[0];b.font={color:{argb:"FF66727A"}};b.alignment={horizontal:"center",wrapText:true};a.alignment={horizontal:"center"};[a,b].forEach(c=>c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFECEEED"}})});
+ tiles.forEach((t,i)=>{const c1=i*2+1;R.mergeCells(4,c1,4,c1+1);R.mergeCells(5,c1,5,c1+1);const a=R.getCell(4,c1),b=R.getCell(5,c1);a.value=Math.round(t[1]*100)/100;a.numFmt="#,##0.##";a.font={bold:true,size:20,color:{argb:"FF1F7A55"}};b.value=t[0];b.font={color:{argb:"FF66727A"}};b.alignment={horizontal:"center",wrapText:true};a.alignment={horizontal:"center"};[a,b].forEach(c=>c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEEF3F0"}})});
  R.getRow(4).height=32;R.getRow(5).height=30;
  const byDay=new Map(),byMq=new Map();PF.forEach(p=>{byDay.set(p.fecha,(byDay.get(p.fecha)||0)+(+p.total||0));const k=p.ex+" "+p.maq;byMq.set(k,(byMq.get(k)||0)+(+p.total||0))});
  const days=[...byDay.keys()].sort().slice(-21),Ep=E.filter(e=>e.perf!=null);
@@ -1534,11 +1663,11 @@ async function buildPerf(){const wb=new ExcelJS.Workbook();wb.creator="KPI GEOLO
  sheetTable(wb.addWorksheet("ASANA"),["Fecha","Sondaje","Box inicio","Box final","Desde (m)","Hasta (m)","Guardia","Detalle"],S.asana.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(a=>[xd(a.fecha),a.sondaje,n0(a.boxI),n0(a.boxF),n0(a.desde),n0(a.hasta),a.guardia||null,a.nota||null]),[11,16,10,10,11,11,9,46],["dd/mm/yyyy",null,"0","0","#,##0.00","#,##0.00"]);
  return wb.xlsx.writeBuffer()}
 $("xp").onclick=e=>{if(typeof ExcelJS==="undefined"){toast("Necesitas conexión la primera vez para cargar el módulo de Excel");return}if(!S.perf.length&&!S.asana.length){toast("Aún no hay datos de perforación");return}busy(e.target,async()=>{const buf=await buildPerf();const file=new File([buf],nP(),{type:XT});
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Estado de perforación KPI GEOLOGIA"});return}catch(err){if(err.name==="AbortError")return}}dl(buf,nP())})};
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Estado de perforación OreLog"});return}catch(err){if(err.name==="AbortError")return}}dl(buf,nP())})};
 /* todos los Excel juntos */
 async function buildAll(withPdf){const out=[{n:nD(),b:await buildDashboard()},{n:nR(),b:await buildDaily()},{n:nG(),b:await buildGerencia()}];if(withPdf){try{out.unshift({n:nT(),b:await pdfTotal()})}catch(e){toast("PDF no disponible: "+e.message)}}if(S.perf.length||S.asana.length)out.push({n:nP(),b:await buildPerf()});return out}
 $("xg").onclick=e=>{if(typeof ExcelJS==="undefined"){toast("Necesitas conexión la primera vez para cargar el módulo de Excel");return}busy(e.target,async()=>{const buf=await buildGerencia();const file=new File([buf],nG(),{type:XT});
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Reporte para gerencia KPI GEOLOGIA"});return}catch(err){if(err.name==="AbortError")return}}dl(buf,nG())})};
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Reporte para gerencia OreLog"});return}catch(err){if(err.name==="AbortError")return}}dl(buf,nG())})};
 
 /* ---------- COLLAR y SURVEY (Leapfrog / Datamine) ---------- */
 function collarData(){const E=estado(),col=[],sur=[];
@@ -1560,9 +1689,9 @@ $("xc").onclick=e=>{const d=collarData();if(!d.col.length){toast("Aún no hay so
 const JSP={};
 function loadJS(u){return JSP[u]||(JSP[u]=new Promise((res,rej)=>{const s2=document.createElement("script");s2.src=u;s2.onload=()=>res();s2.onerror=()=>{delete JSP[u];s2.remove();rej(new Error("Necesitas conexión para cargar el módulo de PDF"))};document.head.appendChild(s2)}))}
 async function pdfLib(){if(!(window.jspdf&&window.jspdf.jsPDF))await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");if(!window.jspdf.jsPDF.API.autoTable)await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");return window.jspdf.jsPDF}
-const BR=[14,107,115],INK=[29,36,40],MUT=[102,114,122];
+const BR=[31,122,85],INK=[29,36,40],MUT=[102,114,122];
 const pTxt=v=>v==null||v===""?"–":String(v);
-function pdfHead(doc,title,code,sub){doc.setFillColor(...BR);doc.rect(0,0,210,7,"F");doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(...BR);doc.text("KPI GEOLOGIA · OREXPLOR",14,15);
+function pdfHead(doc,title,code,sub){doc.setFillColor(...BR);doc.rect(0,0,210,7,"F");doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(...BR);doc.text("OreLog · OREXPLOR",14,15);
  doc.setTextColor(...INK);doc.setFontSize(20);doc.text(title,14,25);if(code){doc.setFontSize(14);doc.text(code,196,25,{align:"right"})}
  if(sub){doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(sub,182),14,31)}doc.setDrawColor(211,217,220);doc.line(14,36,196,36);return 41}
 function pdfFields(doc,y,rows){rows.forEach(r=>{const w=182/r.length;r.forEach((f,i)=>{const x=14+i*w;doc.setDrawColor(140,150,155);doc.rect(x,y,w,11);doc.setFont("helvetica","bold");doc.setFontSize(6.3);doc.setTextColor(...BR);doc.text(String(f[0]).toUpperCase(),x+1.5,y+3.6);doc.setFont("helvetica","normal");doc.setFontSize(8.8);doc.setTextColor(...INK);doc.text(doc.splitTextToSize(pTxt(f[1]),w-3)[0],x+1.5,y+8.6)});y+=12.5});return y+1}
@@ -1571,7 +1700,7 @@ function pdfSec(doc,y,t){if(y>262){doc.addPage();y=16}doc.setFillColor(31,42,48)
 function pdfTable(doc,y,head,body,opt){if(!body.length){doc.setFont("helvetica","italic");doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text("Sin datos.",14,y+3);return y+8}
  doc.autoTable(Object.assign({startY:y,head:[head],body:body.map(r=>r.map(pTxt)),theme:"grid",styles:{fontSize:7.3,cellPadding:1.3,textColor:INK,lineColor:[211,217,220]},headStyles:{fillColor:BR,textColor:255,fontStyle:"bold"},alternateRowStyles:{fillColor:[244,246,246]},margin:{left:14,right:14}},opt||{}));return doc.lastAutoTable.finalY+6}
 function pdfImgs(doc,y,imgs){const per=imgs.length>1?2:1,wmm=per===2?89:182;for(let i=0;i<imgs.length;i+=per){const row=imgs.slice(i,i+per),h=Math.max(...row.map(im=>im.h/im.w*wmm));if(y+h>282){doc.addPage();y=16}row.forEach((im,j)=>doc.addImage(im.b64,im.fmt||"PNG",14+j*(wmm+4),y,wmm,im.h/im.w*wmm,undefined,"FAST"));y+=h+4}return y}
-function pdfFoot(doc){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(140,150,155);doc.text("Generado el "+dmy(today())+" · KPI GEOLOGIA v1.1.1",14,291);doc.text("Página "+i+" de "+n,196,291,{align:"right"})}}
+function pdfFoot(doc){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(140,150,155);doc.text("Generado el "+dmy(today())+" · OreLog v1.1.2",14,291);doc.text("Página "+i+" de "+n,196,291,{align:"right"})}}
 async function pdfSondaje(s){const jsPDF=await pdfLib(),doc=new jsPDF({unit:"mm",format:"a4",compress:true});const e=estado().find(x=>x.s===s)||{s,perf:null,asana:0,log:0,flog:0,ftraer:null,estLog:"—"};
  const P=S.perf.filter(p=>p.sondaje===s).sort((a,b)=>tKey(a).localeCompare(tKey(b))),f=P[0]||{},l=P[P.length-1]||{},A=S.asana.filter(a=>a.sondaje===s).sort((a,b)=>a.fecha.localeCompare(b.fecha)),R=S.recs.filter(r=>r.sondaje===s);
  const est=!P.length?"Sin reportes":e.prof&&e.perf>=e.prof?"Completado":"En perforación",pc=e.perf!=null&&e.prof?Math.round(e.perf/e.prof*100)+"%":"–";
@@ -1600,7 +1729,7 @@ async function pdfTotal(){const jsPDF=await pdfLib(),doc=new jsPDF({unit:"mm",fo
  pdfFoot(doc);return doc.output("arraybuffer")}
 const nT=()=>"KPI_GEOLOGIA_Reporte_total_"+today()+".pdf";
 function shareOrDl(list){const files=list.map(x=>new File([x.b],x.n,{type:x.n.endsWith(".pdf")?"application/pdf":XT}));
- if(navigator.canShare&&navigator.canShare({files}))return navigator.share({files,title:"Reportes KPI GEOLOGIA"}).catch(err=>{if(err.name!=="AbortError")throw err});
+ if(navigator.canShare&&navigator.canShare({files}))return navigator.share({files,title:"Reportes OreLog"}).catch(err=>{if(err.name!=="AbortError")throw err});
  list.forEach((x,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(files[i]);a.download=x.n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},i*400));return Promise.resolve()}
 $("xpdf").onclick=e=>busy(e.target,async()=>shareOrDl([{n:nT(),b:await pdfTotal()}]));
 $("xall").onclick=e=>{if(!need())return;busy(e.target,async()=>{const all=await buildAll(true);await shareOrDl(all);toast(all.length+" archivos listos")})};
@@ -1616,6 +1745,62 @@ async function syncCenter(){let nf=0;try{nf=(await IDB.all()).filter(f=>!f.up).l
   (cloudErr?'<h3>Detalle del error</h3><pre style="white-space:pre-wrap">'+esc(cloudErr)+'</pre>':'')+
   '<p class="mut">Los pendientes están guardados en este teléfono y se envían solos cuando hay señal. '+(tot?'Total: '+tot+'.':'Todo está guardado en la nube.')+'</p>';
  if(await ask("Centro de sincronización",html,"Sincronizar ahora"))doSync(false)}
+
+/* ---------- avance personal ---------- */
+let PSEL="";
+function findPer(q){const n=NOR(q).trim();if(!n)return"";const all=[...new Set(S.roster.concat(S.people,S.recs.map(r=>r.persona)))];
+ return all.find(p=>NOR(p)===n)||all.find(p=>NOR(p).includes(n))||all.find(p=>n.split(/\s+/).every(w=>NOR(p).includes(w)))||""}
+function persData(p){const wN=wk(today()),R=S.recs.filter(r=>r.persona===p),RW=R.filter(r=>wk(r.fecha)===wN),RT=R.filter(r=>r.fecha===today());
+ const el=Math.round((D(today())-D(wN))/864e5)+1,since=addDays(wN,-21);
+ const ks=S.kpis.filter(k=>(k.ms>0||k.md>0)&&R.some(r=>r.kpi===k.n&&r.fecha>=since));
+ const metas=ks.map(k=>{const w=RW.filter(r=>r.kpi===k.n).reduce((a,r)=>a+r.cantidad,0),d=RT.filter(r=>r.kpi===k.n).reduce((a,r)=>a+r.cantidad,0),u=TIPOS[k.t].u;
+  return{n:k.n,u,w,ms:k.ms,d,md:k.md,pw:k.ms?w/k.ms:null,pd:k.md?d/k.md:null,exp:k.ms?k.ms*el/7:0,falta:k.ms?Math.max(0,k.ms-w):0,faltaD:k.md?Math.max(0,k.md-d):0}});
+ return{wN,R,RW,RT,el,metas}}
+function barHTML(pc){const p=Math.max(0,Math.min(1,pc||0)),col=pc>=1?"var(--ok)":pc>=.7?"var(--acc2)":"var(--bad)";return'<div class="mbar"><span style="width:'+Math.round(p*100)+'%;background:'+col+'"></span></div>'}
+function renderPersona(p){PSEL=p;const el=$("pRes");if(!p){el.innerHTML="";return}
+ const X=persData(p),tw=u=>X.RW.filter(r=>r.unidad===u).reduce((a,r)=>a+r.cantidad,0),tt=u=>X.R.filter(r=>r.unidad===u).reduce((a,r)=>a+r.cantidad,0);
+ let h='<div class="qcard"><div class="row" style="align-items:flex-start"><div>'+perfHTML(p)+'</div><div style="flex:0 0 auto;display:flex;flex-direction:column;gap:6px"><button class="s" id="pPdf" style="margin:0">📄 PDF</button><button class="s" id="pClose" style="margin:0">✕ Cerrar</button></div></div>';
+ h+='<div class="tiles ptiles" style="margin-top:12px">'+[["Metros esta semana",tw("m")],["Cajas esta semana",tw("cajas")],["Muestras esta semana",tw("muestras")],["Registros esta semana",X.RW.length],["Días trabajados (semana)",new Set(X.RW.map(r=>r.fecha)).size],["Metros en total",tt("m")]].map(x=>'<div class="tile"><b>'+fmt(x[1])+'</b><span>'+x[0]+'</span></div>').join('')+'</div>';
+ h+='<h3>Metas de la semana ('+wkL(X.wN)+' · día '+X.el+' de 7)</h3>';
+ h+=X.metas.length?X.metas.map(m=>'<div class="mrow"><div class="top"><b>'+esc(m.n)+'</b><span>'+fmt(m.w)+(m.ms?' / '+fmt(m.ms):'')+' '+m.u+(m.pw!=null?' · <b>'+Math.round(m.pw*100)+'%</b>':'')+'</span></div>'+(m.ms?barHTML(m.pw):'')+
+  '<div class="mut">'+(m.ms?(m.falta>0?'<span class="badc">Le faltan '+fmt(m.falta)+' '+m.u+' para la meta semanal</span>'+(m.w<m.exp?' (a estas alturas debería ir en '+fmt(Math.ceil(m.exp))+')':' · va al ritmo'):'<span class="okc">✅ Meta semanal cumplida</span>'):'Sin meta semanal')+
+  (m.md?' · Hoy: '+fmt(m.d)+' / '+fmt(m.md)+' '+m.u+(m.faltaD>0?' (faltan '+fmt(m.faltaD)+')':' ✅'):'')+'</div></div>').join(''):'<p class="mut">No tiene actividades con meta en las últimas semanas.</p>';
+ h+='<div class="pgrid"><canvas id="pc1"></canvas><canvas id="pc2"></canvas><canvas id="pc3"></canvas><canvas id="pc4"></canvas></div>';
+ const last=X.R.slice().sort((a,b)=>(b.fecha+(b.hi||"")).localeCompare(a.fecha+(a.hi||""))).slice(0,15);
+ h+='<h3>Últimos registros</h3><div class="wrap"><table><tr><th>Fecha</th><th class="l">Actividad</th><th class="l">Sondaje</th><th class="l">Detalle</th></tr>'+(last.map(r=>'<tr><td>'+dm(r.fecha)+'</td><td class="l">'+esc(r.kpi)+'</td><td class="l">'+esc(r.sondaje)+'</td><td class="l">'+esc(detalle(r))+'</td></tr>').join('')||'<tr><td colspan="4">Sin registros.</td></tr>')+'</table></div></div>';
+ el.innerHTML=h;
+ const u=$("fu").value,un={m:"metros",cajas:"cajas",muestras:"muestras",horas:"horas"}[u],Ru=X.R.filter(r=>r.unidad===u);
+ const ad=agg(Ru,"fecha"),dl=[...ad.keys()].sort().slice(-14);vbar($("pc1"),dl.map(dm),dl.map(d=>ad.get(d)),{title:"Por día ("+un+")"});
+ const aw=agg(Ru,r=>wk(r.fecha)),wl=[...aw.keys()].sort().slice(-8);vbar($("pc2"),wl.map(w=>dm(w)+"\n"+dm(addDays(w,6))),wl.map(w=>aw.get(w)),{title:"Por semana jue–mié ("+un+")"});
+ const ak=agg(Ru,"kpi");donut($("pc3"),[...ak.keys()],[...ak.values()],{title:"Por actividad",unit:un});
+ const as=[...agg(Ru,"sondaje").entries()].sort((a,b)=>b[1]-a[1]);hbar($("pc4"),as.map(x=>x[0]),as.map(x=>x[1]),{title:"Por sondaje ("+un+")"});
+ $("pClose").onclick=()=>{$("pq").value="";renderPersona("")};
+ $("pPdf").onclick=e=>busy(e.target,async()=>shareOrDl([{n:"Avance_"+p.replace(/\s+/g,"_")+"_"+today()+".pdf",b:await pdfPersona(p)}]))}
+$("pqGo").onclick=()=>{const p=findPer($("pq").value);if(!p){toast("No encontré a esa persona");return}$("pq").value=p;renderPersona(p)};
+$("pq").addEventListener("change",()=>$("pqGo").click());
+$("pq").addEventListener("keydown",e=>{if(e.key==="Enter")$("pqGo").click()});
+async function pdfPersona(p){const jsPDF=await pdfLib(),doc=new jsPDF({unit:"mm",format:"a4",compress:true}),X=persData(p),x=S.perfiles[p]||{};
+ const tw=u=>X.RW.filter(r=>r.unidad===u).reduce((a,r)=>a+r.cantidad,0);
+ let y=pdfHead(doc,"Reporte de avance personal","",p+" · "+ROLN[role(p)]+" · Semana "+wkLL(X.wN)+" (día "+X.el+" de 7)");
+ if(x.foto){try{doc.addImage(x.foto,"JPEG",172,10,24,24)}catch(e){}}
+ y=pdfFields(doc,y,[[["Nombre",[x.nombres,x.apellidos].filter(Boolean).join(" ")||p],["Cargo",ROLN[role(p)]],["Guardia",x.guardia?"Guardia "+x.guardia:""],["Mina / proyecto",x.mina]],[["Edad",x.edad?x.edad+" años":""],["Experiencia",x.exp?x.exp+" años":""],["Teléfono",x.tel],["Registros (semana)",X.RW.length]]]);
+ y=pdfKpis(doc,y,[["Metros (semana)",fmt(tw("m"))],["Cajas (semana)",fmt(tw("cajas"))],["Muestras (semana)",fmt(tw("muestras"))],["Días trabajados",new Set(X.RW.map(r=>r.fecha)).size],["Metros (total)",fmt(X.R.filter(r=>r.unidad==="m").reduce((a,r)=>a+r.cantidad,0))]]);
+ y=pdfSec(doc,y,"Metas: lo que falta cumplir");
+ y=pdfTable(doc,y,["Actividad","Hecho (semana)","Meta semanal","% avance","Falta","Hoy / meta diaria"],X.metas.map(m=>[m.n,fmt(m.w)+" "+m.u,m.ms?fmt(m.ms)+" "+m.u:"",m.pw!=null?Math.round(m.pw*100)+"%":"",m.ms?(m.falta>0?fmt(m.falta)+" "+m.u:"Cumplida"):"",m.md?fmt(m.d)+" / "+fmt(m.md):""]),{didParseCell:d=>{if(d.section==="body"&&d.column.index===4){d.cell.styles.textColor=String(d.cell.raw)==="Cumplida"?[47,125,79]:[179,57,43];d.cell.styles.fontStyle="bold"}}});
+ const u="m",Ru=X.R.filter(r=>r.unidad===u),ad=agg(Ru,"fecha"),dl=[...ad.keys()].sort().slice(-14),aw=agg(Ru,r=>wk(r.fecha)),wl=[...aw.keys()].sort().slice(-8),ak=agg(X.R.filter(r=>r.unidad===u),"kpi");
+ y=pdfSec(doc,y,"Gráficas");y=pdfImgs(doc,y,[pImg("v",dl.map(dm),dl.map(d=>ad.get(d)),{title:"Metros por día"}),pImg("v",wl.map(w=>dm(w)+"\n"+dm(addDays(w,6))),wl.map(w=>aw.get(w)),{title:"Metros por semana (jue–mié)"}),pImg("d",[...ak.keys()],[...ak.values()],{title:"Metros por actividad",unit:"m"})]);
+ y=pdfSec(doc,y,"Registros recientes");y=pdfTable(doc,y,["Fecha","Actividad","Sondaje","Detalle","Guardia"],X.R.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,40).map(r=>[dmy(r.fecha),r.kpi,r.sondaje,detalle(r),r.guardia]));
+ pdfFoot(doc);return doc.output("arraybuffer")}
+
+/* ---------- salir y calificación ---------- */
+let STAR=0;
+function setStars(n){STAR=n;document.querySelectorAll("#stars button").forEach(b=>b.classList.toggle("on",+b.dataset.st<=n));$("starL").textContent=n?["","1 · Muy malo","2 · Malo","3 · Regular","4 · Bueno","5 · ¡Excelente!"][n]:"5 = la mejor · 1 = la peor"}
+document.querySelectorAll("#stars button").forEach(b=>b.onclick=()=>setStars(+b.dataset.st));
+function showBye(){setStars(0);$("byeC").value="";$("bye").classList.remove("hide")}
+function doExit(){$("bye").classList.add("hide");S.guard="";unlocked=false;try{sessionStorage.removeItem("kpiU")}catch(e){}save();setLock();showLogin();autoSync()}
+$("byeBack").onclick=()=>$("bye").classList.add("hide");
+$("byeSkip").onclick=doExit;
+$("byeOk").onclick=()=>{if(!STAR){toast("Toca las estrellas para calificar");return}S.rates=S.rates||[];S.rates.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),fecha:today(),hora:new Date().toTimeString().slice(0,5),guardia:S.guard||"",persona:S.me||"",estrellas:STAR,comentario:$("byeC").value.trim(),sync:0});save();toast("¡Gracias por tu calificación! "+"★".repeat(STAR));doExit()};
 
 /* ---------- nube ---------- */
 function b64(buf){let s="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -1635,13 +1820,13 @@ async function push(){
  await pushFotos();
  const p=S.recs.filter(r=>!r.sync),d=S.del.slice(),so=S.ssoPend.filter(f=>S.sso[f]).map(f=>({fecha:f,tema:S.sso[f].tema,resp:S.sso[f].resp})),cf=S.cfgPend;
  const noSync=({sync,...x})=>x,pp=S.perf.filter(r=>!r.sync),pa=S.asana.filter(r=>!r.sync),pe=S.estPend.slice(),dP=S.delT.Perforacion.slice(),dA=S.delT.Asana.slice();
- const pf=S.perfPend.slice(),tabs=pp.length||pa.length||pe.length||dP.length||dA.length||pf.length;
+ const pf=S.perfPend.slice(),rt=(S.rates||[]).filter(r=>!r.sync),tabs=pp.length||pa.length||pe.length||dP.length||dA.length||pf.length||rt.length;
  if(!p.length&&!d.length&&!so.length&&!cf&&!tabs)return 0;
  const body={registros:p.map(clean),borrados:d,sso:so};if(cf){body.config={cfgAt:S.cfgAt};CFG.forEach(k=>body.config[k]=S[k])}
- if(tabs)body.tablas={Perforacion:{filas:pp.map(noSync),borrados:dP},Asana:{filas:pa.map(noSync),borrados:dA},Estado:{filas:pe.map(k=>Object.assign({id:k,sondaje:k},S.est[k]||{})),borrados:[]},Perfiles:{filas:pf.map(k=>Object.assign({id:k,persona:k},S.perfiles[k]||{})),borrados:[]}};
+ if(tabs)body.tablas={Perforacion:{filas:pp.map(noSync),borrados:dP},Asana:{filas:pa.map(noSync),borrados:dA},Estado:{filas:pe.map(k=>Object.assign({id:k,sondaje:k},S.est[k]||{})),borrados:[]},Perfiles:{filas:pf.map(k=>Object.assign({id:k,persona:k},S.perfiles[k]||{})),borrados:[]},Calificaciones:{filas:rt.map(noSync),borrados:[]}};
  const j=await post(body);
  if(tabs){if(!(j.v>=2)){cloudErr="El script de la nube es una versión anterior: actualízalo para guardar perforación y ASANA.";}
-  else{pp.forEach(r=>r.sync=1);pa.forEach(r=>r.sync=1);S.estPend=S.estPend.filter(k=>!pe.includes(k));S.perfPend=S.perfPend.filter(k=>!pf.includes(k));S.delT.Perforacion=S.delT.Perforacion.filter(x=>!dP.includes(x));S.delT.Asana=S.delT.Asana.filter(x=>!dA.includes(x))}}
+  else{pp.forEach(r=>r.sync=1);pa.forEach(r=>r.sync=1);S.estPend=S.estPend.filter(k=>!pe.includes(k));S.perfPend=S.perfPend.filter(k=>!pf.includes(k));rt.forEach(r=>r.sync=1);S.delT.Perforacion=S.delT.Perforacion.filter(x=>!dP.includes(x));S.delT.Asana=S.delT.Asana.filter(x=>!dA.includes(x))}}
  const snap=new Set(p.map(r=>r.id+"|"+(r.editado||"")));S.recs.forEach(r=>{if(snap.has(r.id+"|"+(r.editado||"")))r.sync=1});
  S.del=S.del.filter(x=>!d.includes(x));S.ssoPend=S.ssoPend.filter(f=>!so.some(x=>x.fecha===f));if(cf)S.cfgPend=0;save();return p.length+d.length+so.length+(cf?1:0)+(tabs&&j.v>=2?pp.length+pa.length+pe.length:0)}
 async function pull(){
@@ -1678,7 +1863,7 @@ setInterval(()=>{if(document.visibilityState==="visible")autoSync()},90000);
 $("swh").onclick=()=>{S.hook=$("wh").value.trim();S.hookManual=S.hook!==HOOK_FIJO;save();render();toast("URL guardada");autoSync()};
 $("mail").onclick=e=>{if(!S.hook){toast("Primero configura la URL de la nube");return}if(!S.mails.length){toast("Agrega al menos un correo");return}if(!need())return;busy(e.target,async()=>{
  await push();const all=await buildAll(true);
- await post({correo:{para:S.mails.join(","),asunto:"Reporte KPI GEOLOGIA "+dmy(today()),mensaje:"Adjunto los reportes KPI GEOLOGIA al "+dmy(today())+": "+all.map(x=>x.n).join(", ")+".",archivos:all.map(x=>({nombre:x.n,b64:b64(x.b)}))}});
+ await post({correo:{para:S.mails.join(","),asunto:"Reporte OreLog "+dmy(today()),mensaje:"Adjunto los reportes OreLog al "+dmy(today())+": "+all.map(x=>x.n).join(", ")+".",archivos:all.map(x=>({nombre:x.n,b64:b64(x.b)}))}});
  render();toast("Correo enviado a "+S.mails.length+" destinatario(s)")})};
 const testAccion=(btn,accion,msg)=>{if(!S.hook){toast("Primero configura la URL de la nube");return}busy(btn,async()=>{await push();const j=await post({accion});toast(j.mensaje||msg)})};
 $("tAv").onclick=e=>testAccion(e.target,"aviso","Aviso de ritmo enviado");
