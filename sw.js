@@ -1,5 +1,5 @@
 // OreLog — funciona sin señal y se actualiza sola cuando hay internet
-const CACHE = 'orelog-v113d';
+const CACHE = 'orelog-v113f';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-white.png', 'favicon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
 self.addEventListener('install', e => {

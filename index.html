@@ -305,11 +305,10 @@ PULPAS AQDEX 26010 15 MUESTRAS</pre>
   <datalist id="pqL"></datalist>
   <div id="pRes"></div>
  </div>
- <div class="card" id="panelC"><h2>Panel</h2><div class="tiles ptiles" id="tiles"></div>
+ <div class="card" id="panelC"><h2>Panel</h2><div id="fdiag" class="hide" style="background:var(--bg);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:12px;font-size:14px"></div><div class="tiles ptiles" id="tiles"></div>
   <div class="pgrid"><canvas id="dAct"></canvas><canvas id="dGrp"></canvas><canvas id="gMeta"></canvas><canvas id="dGua"></canvas></div></div>
- <div class="card" id="kG"><h2 id="tkG">KPI Geólogos</h2><canvas id="cGd"></canvas><canvas id="cGw" style="margin-top:10px"></canvas><canvas id="cGm" style="margin-top:10px"></canvas><p class="mut hide" id="kGn"></p></div>
- <div class="card" id="kT"><h2 id="tkT">KPI Técnicos</h2><canvas id="cTd"></canvas><canvas id="cTw" style="margin-top:10px"></canvas><canvas id="cTm" style="margin-top:10px"></canvas><p class="mut hide" id="kTn"></p></div>
- <div class="card"><h2 id="tPP">Barras por persona y día</h2><p class="mut" id="ppN" style="margin-top:0"></p><div id="ppG" class="pgrid" style="margin-top:6px"></div></div>
+ <div class="card" id="kG"><h2 id="tkG">KPI Geólogos</h2><div style="overflow-x:auto;margin-bottom:10px"><canvas id="cGp"></canvas></div><canvas id="cGd"></canvas><canvas id="cGw" style="margin-top:10px"></canvas><canvas id="cGm" style="margin-top:10px"></canvas><p class="mut hide" id="kGn"></p></div>
+ <div class="card" id="kT"><h2 id="tkT">KPI Técnicos</h2><div style="overflow-x:auto;margin-bottom:10px"><canvas id="cTp"></canvas></div><canvas id="cTd"></canvas><canvas id="cTw" style="margin-top:10px"></canvas><canvas id="cTm" style="margin-top:10px"></canvas><p class="mut hide" id="kTn"></p></div>
  <div class="card"><h2>Alertas de ritmo (semana actual)</h2><div id="alertAll"></div></div>
  <div class="card"><h2>Avance vs meta</h2>
   <div class="row"><div style="flex:0 0 110px"><label>Periodo</label><select id="mper"><option value="s">Semanal</option><option value="d">Diario</option></select></div>
@@ -1132,7 +1131,8 @@ const LOGK="Logueo geológico";
 function inGrp(r,g){if(!g)return true;const ro=role(r.persona);if(g==="g")return ro==="g"&&r.kpi===LOGK;if(g==="t")return ro==="t"&&r.kpi!==LOGK;return ro===g}
 function kAllowed(k,g){return !g||(g==="g"?k===LOGK:g==="t"?k!==LOGK:true)}
 function fkOpts(){const g=$("fg").value,v=$("fk").value,L=S.kpis.map(k=>k.n).filter(k=>kAllowed(k,g));opts($("fk"),L,"Todas las actividades");if(L.includes(v))$("fk").value=v;else $("fk").value=""}
-function filt(skipG){const h=$("fs").value,p=$("fp").value,d=$("fd").value,u=$("fh").value,g=skipG?"":$("fg").value,gu=$("fgu").value,kk=$("fk").value;return S.recs.filter(r=>(!h||r.sondaje===h)&&(!p||r.persona===p)&&(!kk||r.kpi===kk)&&(!d||r.fecha>=d)&&(!u||r.fecha<=u)&&inGrp(r,g)&&(!gu||r.guardia===gu))}
+const gua=r=>String(r.guardia||(S.perfiles[r.persona]||{}).guardia||"").toUpperCase().replace(/^GUARDIA\s*/,"");
+function filt(skipG,skipK){const h=$("fs").value,p=$("fp").value,d=$("fd").value,u=$("fh").value,g=skipG?"":$("fg").value,gu=$("fgu").value,kk=skipK?"":$("fk").value;return S.recs.filter(r=>(!h||r.sondaje===h)&&(!p||r.persona===p)&&(!kk||r.kpi===kk)&&(!d||r.fecha>=d)&&(!u||r.fecha<=u)&&inGrp(r,g)&&(!gu||gua(r)===gu))}
 function agg(list,key){const m=new Map();list.forEach(r=>{const k=typeof key==="function"?key(r):r[key];m.set(k,(m.get(k)||0)+r.cantidad)});return m}
 function kpiCols(){const cols=S.kpis.map(k=>({n:k.n,u:TIPOS[k.t].u}));S.recs.forEach(r=>{if(!cols.some(c=>c.n===r.kpi))cols.push({n:r.kpi,u:r.unidad})});return cols}
 function sumBy(list,keyField,keyVal,kpi){let s=0;list.forEach(r=>{if(r[keyField]===keyVal&&r.kpi===kpi)s+=r.cantidad});return s}
@@ -1220,7 +1220,24 @@ function gbar(cv,labels,ser,o){o=o||{};const dpr=o.dpr||window.devicePixelRatio|
  labels.forEach((l,i)=>{const y=top+i*rowH;c.fillStyle=C.ink;c.textAlign="right";c.font="bold 12px Barlow, Arial";c.fillText(l,x0-6,y+rowH/2-2);c.textAlign="left";c.font="11px Barlow, Arial";
   ser.forEach((s2,j)=>{const v=+s2.v[i]||0,w=Math.max(v?2:0,(x1-x0)*v/mx),yy=y+4+j*bh;c.fillStyle=s2.c;c.fillRect(x0,yy,w,bh-2);c.fillStyle=C.ink;c.fillText(v?fmt(v):"–",x0+w+4,yy+bh/2-1)});
   c.strokeStyle=C.line;c.beginPath();c.moveTo(x0,y+rowH-1);c.lineTo(x1,y+rowH-1);c.stroke()});return H}
-const DRAW={h:hbar,v:vbar,d:donut,g:gauge,s:scatter,m:gbar};
+const PCOL=["#1f7a55","#d9a92e","#2b6cb0","#b3392b","#7a5aa6","#0e8a8f","#e07a3f","#5a7684","#d9668f","#8fb339"];
+function gvbar(cv,labels,ser,o){o=o||{};const dpr=o.dpr||window.devicePixelRatio||1,k=Math.max(1,ser.length),n=labels.length,cw=o.w||Math.max(280,cv.parentElement.clientWidth-4),W=o.w||Math.max(cw,60+n*(k*14+14));
+ const c0=cv.getContext("2d");c0.font="12px Barlow, Arial";let rows=1,lx=8;ser.forEach(s2=>{const w=c0.measureText(s2.n).width+34;if(lx+w>Math.min(W,cw)-8&&lx>8){rows++;lx=8}lx+=w});
+ const top=(o.title?34:10)+rows*18+10,bot=44,left=44,right=10,H=o.h||Math.max(260,top+220+bot);
+ cv.width=W*dpr;cv.height=H*dpr;if(!o.w){cv.style.width=W+"px";cv.style.height=H+"px"}
+ const c=cv.getContext("2d"),C=o.colors||themeC();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=C.bg;c.fillRect(0,0,W,H);c.textBaseline="middle";
+ if(o.title){c.fillStyle=C.ink;c.font="bold 16px Barlow, Arial, sans-serif";c.textAlign="left";c.fillText(o.title,8,17)}
+ c.font="12px Barlow, Arial";lx=8;let ly=(o.title?34:10)+6;ser.forEach(s2=>{const w=c.measureText(s2.n).width+34;if(lx+w>Math.min(W,cw)-8&&lx>8){ly+=18;lx=8}c.fillStyle=s2.c;c.fillRect(lx,ly-5,12,10);c.fillStyle=C.ink;c.textAlign="left";c.fillText(s2.n,lx+16,ly);lx+=w});
+ if(!n||!ser.length){c.fillStyle=C.mut;c.fillText("Sin datos para este filtro",8,top+16);return H}
+ const mx0=Math.max(1,...ser.flatMap(s2=>s2.v.map(v=>+v||0)),o.goal||0),st=Math.pow(10,Math.floor(Math.log10(mx0))),stp=mx0/st>5?st*2:mx0/st>2?st:st/2,mx=Math.ceil(mx0/stp)*stp,ph=H-top-bot,pw=W-left-right,gw=pw/n;
+ c.font="11px Barlow, Arial";for(let v=0;v<=mx+1e-9;v+=stp){const y=H-bot-ph*v/mx;c.strokeStyle=C.line;c.beginPath();c.moveTo(left,y+.5);c.lineTo(W-right,y+.5);c.stroke();c.fillStyle=C.mut;c.textAlign="right";c.fillText(fmt(v),left-6,y)}
+ const bw=Math.max(3,Math.min(26,gw*.82/k));
+ labels.forEach((l,i)=>{const gx=left+i*gw+(gw-bw*k)/2;ser.forEach((s2,j)=>{const v=+s2.v[i]||0;if(!v)return;const h=Math.max(1,ph*v/mx),x=gx+j*bw;c.fillStyle=s2.c;c.fillRect(x,H-bot-h,bw-1,h);if(bw>=16){c.save();c.fillStyle=C.ink;c.font="10px Barlow, Arial";c.textAlign="center";c.fillText(fmt(v),x+bw/2,H-bot-h-7);c.restore()}});
+  c.fillStyle=C.ink;c.font="bold 11px Barlow, Arial";c.textAlign="center";const pr=String(l).split("\n");pr.forEach((t,q)=>c.fillText(t,left+i*gw+gw/2,H-bot+14+q*13));
+  if(i>0){c.strokeStyle=C.line;c.setLineDash([2,3]);c.beginPath();c.moveTo(left+i*gw+.5,top);c.lineTo(left+i*gw+.5,H-bot);c.stroke();c.setLineDash([])}});
+ if(o.goal){const y=H-bot-ph*o.goal/mx;c.strokeStyle=C.goal||"#c98a0b";c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(left,y);c.lineTo(W-right,y);c.stroke();c.setLineDash([]);c.lineWidth=1;c.fillStyle=C.goal||"#c98a0b";c.font="bold 11px Barlow, Arial";c.textAlign="right";c.fillText("Meta "+fmt(o.goal),W-right-2,y-8)}
+ c.textAlign="left";return H}
+const DRAW={h:hbar,v:vbar,d:donut,g:gauge,s:scatter,m:gbar,gv:gvbar};
 /* ---------- render ---------- */
 function render(){
  grpOpts($("rp"),S.people);opts($("rs"),S.holes);opts($("sr"),S.people);
@@ -1287,17 +1304,28 @@ function renderRes(){
  const rt=ritmo(today());rt.out=rt.out.filter(x=>inG(x.p)&&kAllowed(x.k,G));$("alertAll").innerHTML=rt.el<4?'<p class="mut" style="margin:0">Las alertas empiezan el domingo (mitad de la semana jueves–miércoles). Hoy es el día '+rt.el+' de 7.</p>':rt.out.length?'<div class="wrap"><table><tr><th>Persona</th><th class="l">Actividad</th><th>Lleva</th><th>Debería llevar</th><th>Meta semana</th></tr>'+rt.out.sort((a,b)=>a.done/a.ms-b.done/b.ms).map(x=>'<tr><td>'+esc(x.p)+'</td><td class="l">'+esc(x.k)+'</td><td class="low">'+fmt(x.done)+' '+x.u+'</td><td>'+fmt(Math.ceil(x.exp))+'</td><td>'+fmt(x.ms)+'</td></tr>').join('')+'</table></div><p class="mut">Día '+rt.el+' de 7. Solo se evalúan las actividades que cada persona hizo en las últimas semanas.</p>':'<p style="margin:0">✅ Todos van al ritmo de su meta semanal (día '+rt.el+' de 7).</p>';
  const f=filt(),u=$("fu").value,fu=f.filter(r=>r.unidad===u),un={m:"metros",cajas:"cajas",muestras:"muestras",horas:"horas"}[u];
  const tot=k=>f.filter(r=>r.unidad===k).reduce((a,r)=>a+r.cantidad,0);
+ {const dg=$("fdiag");if(f.length&&fu.length){dg.classList.add("hide")}else{
+  const all=S.recs.length,ids=["fgu","fp","fs","fd","fh","fk"],nm={fgu:"Guardia",fp:"Persona",fs:"Sondaje",fd:"Desde",fh:"Hasta",fk:"Actividad"},why=[];
+  ids.forEach(i=>{const v=$(i).value;if(!v)return;$(i).value="";const n=filt().length;$(i).value=v;if(n>0)why.push("<b>"+nm[i]+"</b> ("+esc($(i).options?$(i).options[$(i).selectedIndex].text:(i==="fd"||i==="fh"?dmy(v):v))+") → sin ese filtro habría "+n+" registro"+(n>1?"s":""))});
+  const G=$("fg").value;let gmsg="";if(G){const n=filt(true).length;if(n)gmsg="El botón <b>"+(G==="g"?"Geólogos":"Técnicos")+"</b> solo cuenta "+(G==="g"?"Logueo geológico de personas con cargo Geólogo":"actividades sin Logueo de personas con cargo Técnico")+"; en <b>Todos</b> habría "+n+" registro"+(n>1?"s":"")+"."}
+  dg.innerHTML=!all?"Aún no hay registros guardados en este teléfono. Toca ☁️ <b>Sincronizar</b> para traer los de la nube.":(f.length&&!fu.length?"Hay "+f.length+" registros con estos filtros, pero ninguno en <b>"+un+"</b>. Cambia <b>Unidad de los gráficos</b>.":"<b>No hay registros con estos filtros</b> (hay "+all+" en total)."+(why.length?"<br>Lo que los está quitando:<br>• "+why.join("<br>• "):"")+(gmsg?"<br>• "+gmsg:"")+(!why.length&&!gmsg?"<br>Prueba con <b>Limpiar</b> y vuelve a buscar.":""));
+  dg.classList.remove("hide")}}
  $("tiles").innerHTML=[["Metros",tot("m")],["Cajas",tot("cajas")],["Muestras",tot("muestras")],["Horas",tot("horas")],["Registros",f.length],["Sondajes",new Set(f.map(r=>r.sondaje)).size]].map(x=>'<div class="tile"><b>'+fmt(x[1])+'</b><span>'+x[0]+'</span></div>').join('');
  // panel: donas y medidor
  rc("d",$("dAct"),[...agg(fu,"kpi").keys()],[...agg(fu,"kpi").values()],{title:"Distribución por actividad",unit:un},"Distribución por actividad ("+un+")");
  {const gm=agg(fu,r=>ROLN[role(r.persona)]);rc("d",$("dGrp"),[...gm.keys()],[...gm.values()],{title:"Geólogos · Técnicos · Supervisores",unit:un},"Por grupo ("+un+")")}
  {const gm=agg(fu,r=>r.guardia?"Guardia "+r.guardia:"Sin guardia");rc("d",$("dGua"),[...gm.keys()],[...gm.values()],{title:"Por guardia",unit:un},"Por guardia ("+un+")")}
- {const lk=kpiOf("Logueo geológico")&&kpiOf("Logueo geológico").ms>0?kpiOf("Logueo geológico"):S.kpis.find(k=>k.ms>0);if(lk){const wN=wk(today()),L=S.recs.filter(r=>r.kpi===lk.n&&wk(r.fecha)===wN&&inGrp(r,G)&&(!GU||r.guardia===GU)),ppl=new Set(L.map(r=>r.persona)),done=L.reduce((a,r)=>a+r.cantidad,0),goal=lk.ms*Math.max(1,ppl.size),el=Math.round((D(today())-D(wN))/864e5)+1;
+ {const lk=kpiOf("Logueo geológico")&&kpiOf("Logueo geológico").ms>0?kpiOf("Logueo geológico"):S.kpis.find(k=>k.ms>0);if(lk){const wN=wk(today()),L=S.recs.filter(r=>r.kpi===lk.n&&wk(r.fecha)===wN&&inGrp(r,G)&&(!GU||gua(r)===GU)),ppl=new Set(L.map(r=>r.persona)),done=L.reduce((a,r)=>a+r.cantidad,0),goal=lk.ms*Math.max(1,ppl.size),el=Math.round((D(today())-D(wN))/864e5)+1;
   rc("g",$("gMeta"),[fmt(done)+" de "+fmt(goal)+" "+TIPOS[lk.t].u+" · día "+el+" de 7"],[done/goal],{title:lk.n+": equipo vs meta semanal"},lk.n+": equipo vs meta semanal")}else hbar($("gMeta"),[],[],{title:"Sin metas definidas"})}
  // KPI por grupo: día, semana (guardia jue–mié) y mes
- const base=filt(true).filter(r=>r.unidad===u);
- [["g","G","Geólogos"],["t","T","Técnicos"]].forEach(([g,c,nm])=>{$("k"+c).classList.toggle("hide",!!G&&G!==g);if(G&&G!==g)return;const L=base.filter(r=>inGrp(r,g));
+ const base=filt(true,true).filter(r=>r.unidad===u),KK=$("fk").value;
+ [["g","G","Geólogos"],["t","T","Técnicos"]].forEach(([g,c,nm])=>{$("k"+c).classList.toggle("hide",!!G&&G!==g);if(G&&G!==g)return;const L=base.filter(r=>inGrp(r,g)&&(g!=="t"||!KK||KK===LOGK||r.kpi===KK));
   {const n=$("k"+c+"n");if(!L.length){n.classList.remove("hide");n.innerHTML=g==="g"?"No hay <b>Logueo geológico</b> registrado por geólogos con estos filtros. Si sí hay registros, revisa en ☁️ Nube → Personal que cada geólogo tenga el cargo <b>Geólogo</b> (sin cargo se toma como técnico).":"No hay actividades (sin contar Logueo) registradas por técnicos con estos filtros. Revisa en ☁️ Nube → Personal que cada técnico tenga el cargo <b>Técnico</b>."}else n.classList.add("hide")}
+  {const tp=new Map();L.forEach(r=>tp.set(r.persona,(tp.get(r.persona)||0)+r.cantidad));const pp=[...tp.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+   let days;if($("fd").value&&$("fh").value&&Math.round((D($("fh").value)-D($("fd").value))/864e5)<=20){days=[];for(let d=$("fd").value;d<=$("fh").value;d=addDays(d,1))days.push(d)}else days=[...new Set(L.map(r=>r.fecha))].sort().slice(-10);
+   const lk=g==="g"?kpiOf(LOGK):null,ser=pp.map((p,i)=>({n:p,c:PCOL[i%PCOL.length],v:days.map(d=>L.filter(r=>r.persona===p&&r.fecha===d).reduce((a,r)=>a+r.cantidad,0))}));
+   const dw=["dom","lun","mar","mié","jue","vie","sáb"];
+   rc("gv",$("c"+c+"p"),days.map(d=>dm(d)+"\n"+dw[D(d).getUTCDay()]),ser,Object.assign({title:g==="g"?"Por geólogo y día ("+un+")":"Por técnico y día ("+un+")"},lk&&lk.md&&u==="m"?{goal:lk.md}:{}),g==="g"?"Por geólogo y día ("+un+")":"Por técnico y día ("+un+")")}
   $("tk"+c).textContent="KPI "+nm+(g==="g"?" · Logueo geológico":" · Otras actividades")+" ("+un+")";
   const ad=agg(L,"fecha"),dl2=[...ad.keys()].sort().slice(-14);rc("v",$("c"+c+"d"),dl2.map(dm),dl2.map(d=>ad.get(d)),{title:"Por día"},"KPI "+nm+" por día ("+un+")");
   const aw2=agg(L,r=>wk(r.fecha)),wl2=[...aw2.keys()].sort().slice(-12);rc("v",$("c"+c+"w"),wl2.map(w=>dm(w)+"\n"+dm(addDays(w,6))),wl2.map(w=>aw2.get(w)),{title:"Por semana de guardia (jue–mié)"},"KPI "+nm+" por semana ("+un+")");
@@ -1308,7 +1336,7 @@ function renderRes(){
  const mwv=$("mw").value;$("mw").innerHTML=weeks.map(w=>'<option value="'+w+'">'+wkLL(w)+'</option>').join('');$("mw").value=weeks.includes(mwv)?mwv:weeks[0];
  const mf=per==="s"?"ms":"md",withM=S.kpis.filter(k=>k[mf]>0),tk=withM.map(k=>k.n),mkv=$("mk").value;
  $("mk").innerHTML=tk.map(n=>'<option>'+esc(n)+'</option>').join('');$("mk").value=tk.includes(mkv)?mkv:(tk.includes("Logueo geológico")?"Logueo geológico":tk[0]||"");
- const W=$("mw").value,DD=$("mdd").value,wr=S.recs.filter(r=>(per==="s"?wk(r.fecha)===W:r.fecha===DD)&&(!GU||r.guardia===GU)),mk=$("mk").value,mK=kpiOf(mk);
+ const W=$("mw").value,DD=$("mdd").value,wr=S.recs.filter(r=>(per==="s"?wk(r.fecha)===W:r.fecha===DD)&&(!GU||gua(r)===GU)),mk=$("mk").value,mK=kpiOf(mk);
  const ppl=S.people.filter(p=>(!$("fp").value||p===$("fp").value)&&inG(p)),pLab=per==="s"?wkL(W):"día "+dmy(DD);
  if(mK){rc("h",$("cMeta"),ppl,ppl.map(p=>sumBy(wr,"persona",p,mk)),{goal:mK[mf],title:mk+" · "+pLab+" ("+TIPOS[mK.t].u+")"})}else hbar($("cMeta"),[],[],{title:"No hay actividades con meta "+(per==="s"?"semanal":"diaria")});
  const ak=withM.filter(k=>wr.some(r=>r.kpi===k.n));
@@ -1318,12 +1346,6 @@ function renderRes(){
  // persona
  $("tPer").textContent="Por persona ("+un+")";const ap=agg(fu,"persona"),pl=S.people.filter(p=>ap.has(p)).concat([...ap.keys()].filter(p=>!S.people.includes(p)));
  const pv=pl.map(p=>ap.get(p)),po=pl.map((p,i)=>[p,pv[i]]).sort((a,b)=>b[1]-a[1]);rc("h",$("cPer"),po.map(x=>x[0]),po.map(x=>x[1]),{},"Por persona ("+un+")");
- {const ap2=agg(fu,"persona"),pp=[...ap2.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);let days=[...new Set(fu.map(r=>r.fecha))].sort();
-  if($("fd").value&&$("fh").value&&Math.round((D($("fh").value)-D($("fd").value))/864e5)<=31){days=[];for(let d=$("fd").value;d<=$("fh").value;d=addDays(d,1))days.push(d)}else days=days.slice(-14);
-  const kn=$("fk").value||(G==="g"?LOGK:""),km=kpiOf(kn);$("tPP").textContent="Barras por "+(G==="g"?"geólogo":G==="t"?"técnico":"persona")+" y día ("+un+")";
-  $("ppN").innerHTML=pp.length?(km&&km.md?"Meta diaria de "+esc(km.n)+": <b>"+fmt(km.md)+" "+TIPOS[km.t].u+"</b>. ":"")+"Cada gráfico es una persona; las barras son los días"+(km&&km.md?" (verde = cumple la meta del día)":"")+".":(G==="g"?"No hay Logueo geológico de geólogos con estos filtros. Revisa fechas, guardia o que cada geólogo tenga el cargo Geólogo en ☁️ Nube.":"Sin datos para este filtro.");
-  $("ppG").innerHTML=pp.map((p,i)=>'<canvas id="pp'+i+'"></canvas>').join('');
-  pp.forEach((p,i)=>{const m=agg(fu.filter(r=>r.persona===p),"fecha"),v=days.map(d=>m.get(d)||0),col=km&&km.md?v.map(x=>x>=km.md?"#2f7d4f":x>0?"#d9a92e":"#b3392b"):null;rc("v",$("pp"+i),days.map(dm),v,Object.assign({title:p+" · "+fmt(v.reduce((a,b)=>a+b,0))+" "+u,h:220},col?{barColors:col}:{}),p+" por día ("+un+")")})}
  // día
  $("tDia").textContent="Avance por día ("+un+")";const ad=agg(fu,"fecha");let dl=[...ad.keys()].sort();if(!$("fd").value&&!$("fh").value)dl=dl.slice(-21);
  rc("v",$("cDia"),dl.map(d=>dm(d)),dl.map(d=>ad.get(d)),{},"Avance por día ("+un+")");
@@ -1843,7 +1865,7 @@ function renderPersona(p){PSEL=p;const el=$("pRes");if(!p){el.innerHTML="";retur
 $("pqGo").onclick=()=>{if(!$("pq").value.trim()){PSEL="";renderGrupo();return}const p=findPer($("pq").value);if(!p){toast("No encontré a esa persona");return}$("pq").value=p;renderPersona(p)};
 let GSHOW=false;
 function grpPeople(){const G=$("fg").value,GU=$("fgu").value,all=[...new Set(S.roster.concat(S.people))];
- return all.filter(p=>(G?role(p)===G:role(p)!=="s")&&(!GU||(S.perfiles[p]||{}).guardia===GU||S.recs.some(r=>r.persona===p&&r.guardia===GU&&wk(r.fecha)===wk(today()))))}
+ return all.filter(p=>(G?role(p)===G:role(p)!=="s")&&(!GU||(S.perfiles[p]||{}).guardia===GU||S.recs.some(r=>r.persona===p&&gua(r)===GU&&wk(r.fecha)===wk(today()))))}
 function renderGrupo(){GSHOW=true;const G=$("fg").value,el=$("pRes"),P=grpPeople(),nm=G==="g"?"geólogos":G==="t"?"técnicos":"integrantes";
  if(!P.length){el.innerHTML='<p class="mut">No hay '+nm+' para mostrar. Revisa en ☁️ Nube → Personal el cargo de cada persona.</p>';return}
  const rows=P.map(p=>{const X=persData(p),M=X.metas.filter(m=>m.ms),pc=M.length?M.reduce((a,m)=>a+Math.min(1.5,m.pw||0),0)/M.length:null,falt=M.filter(m=>m.falta>0);return{p,X,M,pc,falt,atr:M.some(m=>m.w<m.exp)}}).sort((a,b)=>(b.pc||0)-(a.pc||0));
