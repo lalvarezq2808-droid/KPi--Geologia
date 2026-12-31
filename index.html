@@ -283,7 +283,8 @@ PULPAS AQDEX 26010 15 MUESTRAS</pre>
   <div class="row"><div class="hide"><label>Grupo</label><select id="fg"><option value="">Todos</option><option value="g">Geólogos</option><option value="t">Técnicos</option><option value="s">Supervisores</option></select></div><div><label>Guardia</label><select id="fgu"><option value="">Todas</option><option value="A">Guardia A</option><option value="B">Guardia B</option></select></div><div id="fpW"><label>Persona</label><select id="fp"></select></div></div>
   <div class="row"><div><label>Sondaje</label><select id="fs"></select></div><div><label>Desde</label><input id="fd" type="date"></div><div><label>Hasta</label><input id="fh" type="date"></div></div>
   <div class="row" id="fuW"><div><label>Actividad</label><select id="fk"></select></div><div><label>Unidad de los gráficos</label><select id="fu"><option value="m">Metros</option><option value="cajas">Cajas</option><option value="muestras">Muestras</option><option value="horas">Horas</option></select></div></div>
-  <button class="s" id="fclr">Limpiar filtros</button>
+  <div class="row" style="margin-top:6px"><button class="p" id="fgo" style="margin:0">🔍 Buscar y generar dashboard</button><button class="s" id="fclr" style="flex:0 0 auto;margin:0">Limpiar</button></div>
+  <p class="mut hide" id="fpend" style="margin:6px 0 0">Cambiaste filtros: toca <b>Buscar</b> para actualizar el dashboard.</p>
   <button class="p" id="xg">📊 Exportar reporte para gerencia (Excel)</button>
   <button class="s" id="xpdf" style="width:100%;margin-top:8px">📄 Reporte total en PDF</button>
  </div>
@@ -299,15 +300,16 @@ PULPAS AQDEX 26010 15 MUESTRAS</pre>
  </div>
  <div id="rNorm">
  <div class="card"><h2>Avance personal</h2>
-  <p class="mut" style="margin-top:0">Busca a una persona para ver todo su avance, sus gráficas y lo que le falta para cumplir sus metas.</p>
+  <p class="mut" style="margin-top:0">Opcional: elige una persona para ver su avance. Si lo dejas vacío y tocas <b>Ver</b>, sale el avance de todos los <span id="pqG">integrantes</span> y lo que le falta a cada uno.</p>
   <div class="row"><input id="pq" list="pqL" placeholder="Escribe o elige un nombre" autocomplete="off"><button class="p" id="pqGo" style="flex:0 0 90px;margin:0">Ver</button></div>
   <datalist id="pqL"></datalist>
   <div id="pRes"></div>
  </div>
- <div class="card"><h2>Panel</h2><div class="tiles ptiles" id="tiles"></div>
+ <div class="card" id="panelC"><h2>Panel</h2><div class="tiles ptiles" id="tiles"></div>
   <div class="pgrid"><canvas id="dAct"></canvas><canvas id="dGrp"></canvas><canvas id="gMeta"></canvas><canvas id="dGua"></canvas></div></div>
- <div class="card" id="kG"><h2 id="tkG">KPI Geólogos</h2><canvas id="cGd"></canvas><canvas id="cGw" style="margin-top:10px"></canvas><canvas id="cGm" style="margin-top:10px"></canvas></div>
- <div class="card" id="kT"><h2 id="tkT">KPI Técnicos</h2><canvas id="cTd"></canvas><canvas id="cTw" style="margin-top:10px"></canvas><canvas id="cTm" style="margin-top:10px"></canvas></div>
+ <div class="card" id="kG"><h2 id="tkG">KPI Geólogos</h2><canvas id="cGd"></canvas><canvas id="cGw" style="margin-top:10px"></canvas><canvas id="cGm" style="margin-top:10px"></canvas><p class="mut hide" id="kGn"></p></div>
+ <div class="card" id="kT"><h2 id="tkT">KPI Técnicos</h2><canvas id="cTd"></canvas><canvas id="cTw" style="margin-top:10px"></canvas><canvas id="cTm" style="margin-top:10px"></canvas><p class="mut hide" id="kTn"></p></div>
+ <div class="card"><h2 id="tPP">Barras por persona y día</h2><p class="mut" id="ppN" style="margin-top:0"></p><div id="ppG" class="pgrid" style="margin-top:6px"></div></div>
  <div class="card"><h2>Alertas de ritmo (semana actual)</h2><div id="alertAll"></div></div>
  <div class="card"><h2>Avance vs meta</h2>
   <div class="row"><div style="flex:0 0 110px"><label>Periodo</label><select id="mper"><option value="s">Semanal</option><option value="d">Diario</option></select></div>
@@ -1134,7 +1136,7 @@ function filt(skipG){const h=$("fs").value,p=$("fp").value,d=$("fd").value,u=$("
 function agg(list,key){const m=new Map();list.forEach(r=>{const k=typeof key==="function"?key(r):r[key];m.set(k,(m.get(k)||0)+r.cantidad)});return m}
 function kpiCols(){const cols=S.kpis.map(k=>({n:k.n,u:TIPOS[k.t].u}));S.recs.forEach(r=>{if(!cols.some(c=>c.n===r.kpi))cols.push({n:r.kpi,u:r.unidad})});return cols}
 function sumBy(list,keyField,keyVal,kpi){let s=0;list.forEach(r=>{if(r[keyField]===keyVal&&r.kpi===kpi)s+=r.cantidad});return s}
-$("fclr").onclick=()=>{["fs","fp","fd","fh","fgu","fk"].forEach(i=>$(i).value="");$("fg").value=RMODE==="p"?"":RMODE;render()};
+$("fclr").onclick=()=>{["fs","fp","fd","fh","fgu","fk"].forEach(i=>$(i).value="");$("fg").value=RMODE==="p"?"":RMODE;$("fpend").classList.add("hide");render()};
 
 /* ---------- gráficos (canvas) ---------- */
 function themeC(){const g=getComputedStyle(document.documentElement),v=n=>g.getPropertyValue(n).trim();return{bg:v("--card"),ink:v("--ink"),mut:v("--mut"),line:v("--line"),acc:v("--acc"),goal:v("--acc2"),ok:v("--ok"),bad:v("--bad")}}
@@ -1167,7 +1169,7 @@ function vbar(cv,labels,vals,o){o=o||{};
  c.strokeStyle=C.line;c.beginPath();c.moveTo(left,H-bot+.5);c.lineTo(W-right,H-bot+.5);c.stroke();
  const every=Math.ceil(n/Math.max(1,Math.floor((W-left-right)/44)));
  labels.forEach((l,i)=>{const h=Math.max(1,ph*vals[i]/mx),w=Math.min(bw*.7,64),x=left+i*bw+(bw-w)/2;
-  c.fillStyle=C.acc;c.fillRect(x,H-bot-h,w,h);
+  c.fillStyle=(o.barColors&&o.barColors[i])||C.acc;c.fillRect(x,H-bot-h,w,h);
   c.textAlign="center";c.fillStyle=C.ink;if(vals[i]&&(n<=16||i%every===0))c.fillText(fmt(vals[i]),x+w/2,H-bot-h-9);
   if(i%every===0){c.fillStyle=C.mut;const parts=String(l).split("\n");parts.forEach((p,j)=>c.fillText(p,x+w/2,H-bot+13+j*13))}});
  c.textAlign="left";return H}
@@ -1279,7 +1281,8 @@ function renderPerfRes(){RD={charts:[]};const d=$("fd").value,u=$("fh").value,hs
 function renderRes(){
  const PM=RMODE==="p";$("rPerf").classList.toggle("hide",!PM);$("rNorm").classList.toggle("hide",PM);["fpW","fuW"].forEach(i=>$(i).classList.toggle("hide",PM));$("fgu").parentElement.classList.toggle("hide",PM);
  if(PM){renderPerfRes();return}
- if(PSEL)renderPersona(PSEL);
+ $("pqG").textContent=$("fg").value==="g"?"geólogos":$("fg").value==="t"?"técnicos":"integrantes";
+ if(PSEL)renderPersona(PSEL);else if(GSHOW)renderGrupo();
  RD={charts:[]};const G=$("fg").value,GU=$("fgu").value,inG=p=>!G||role(p)===G;
  const rt=ritmo(today());rt.out=rt.out.filter(x=>inG(x.p)&&kAllowed(x.k,G));$("alertAll").innerHTML=rt.el<4?'<p class="mut" style="margin:0">Las alertas empiezan el domingo (mitad de la semana jueves–miércoles). Hoy es el día '+rt.el+' de 7.</p>':rt.out.length?'<div class="wrap"><table><tr><th>Persona</th><th class="l">Actividad</th><th>Lleva</th><th>Debería llevar</th><th>Meta semana</th></tr>'+rt.out.sort((a,b)=>a.done/a.ms-b.done/b.ms).map(x=>'<tr><td>'+esc(x.p)+'</td><td class="l">'+esc(x.k)+'</td><td class="low">'+fmt(x.done)+' '+x.u+'</td><td>'+fmt(Math.ceil(x.exp))+'</td><td>'+fmt(x.ms)+'</td></tr>').join('')+'</table></div><p class="mut">Día '+rt.el+' de 7. Solo se evalúan las actividades que cada persona hizo en las últimas semanas.</p>':'<p style="margin:0">✅ Todos van al ritmo de su meta semanal (día '+rt.el+' de 7).</p>';
  const f=filt(),u=$("fu").value,fu=f.filter(r=>r.unidad===u),un={m:"metros",cajas:"cajas",muestras:"muestras",horas:"horas"}[u];
@@ -1294,6 +1297,7 @@ function renderRes(){
  // KPI por grupo: día, semana (guardia jue–mié) y mes
  const base=filt(true).filter(r=>r.unidad===u);
  [["g","G","Geólogos"],["t","T","Técnicos"]].forEach(([g,c,nm])=>{$("k"+c).classList.toggle("hide",!!G&&G!==g);if(G&&G!==g)return;const L=base.filter(r=>inGrp(r,g));
+  {const n=$("k"+c+"n");if(!L.length){n.classList.remove("hide");n.innerHTML=g==="g"?"No hay <b>Logueo geológico</b> registrado por geólogos con estos filtros. Si sí hay registros, revisa en ☁️ Nube → Personal que cada geólogo tenga el cargo <b>Geólogo</b> (sin cargo se toma como técnico).":"No hay actividades (sin contar Logueo) registradas por técnicos con estos filtros. Revisa en ☁️ Nube → Personal que cada técnico tenga el cargo <b>Técnico</b>."}else n.classList.add("hide")}
   $("tk"+c).textContent="KPI "+nm+(g==="g"?" · Logueo geológico":" · Otras actividades")+" ("+un+")";
   const ad=agg(L,"fecha"),dl2=[...ad.keys()].sort().slice(-14);rc("v",$("c"+c+"d"),dl2.map(dm),dl2.map(d=>ad.get(d)),{title:"Por día"},"KPI "+nm+" por día ("+un+")");
   const aw2=agg(L,r=>wk(r.fecha)),wl2=[...aw2.keys()].sort().slice(-12);rc("v",$("c"+c+"w"),wl2.map(w=>dm(w)+"\n"+dm(addDays(w,6))),wl2.map(w=>aw2.get(w)),{title:"Por semana de guardia (jue–mié)"},"KPI "+nm+" por semana ("+un+")");
@@ -1314,6 +1318,12 @@ function renderRes(){
  // persona
  $("tPer").textContent="Por persona ("+un+")";const ap=agg(fu,"persona"),pl=S.people.filter(p=>ap.has(p)).concat([...ap.keys()].filter(p=>!S.people.includes(p)));
  const pv=pl.map(p=>ap.get(p)),po=pl.map((p,i)=>[p,pv[i]]).sort((a,b)=>b[1]-a[1]);rc("h",$("cPer"),po.map(x=>x[0]),po.map(x=>x[1]),{},"Por persona ("+un+")");
+ {const ap2=agg(fu,"persona"),pp=[...ap2.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);let days=[...new Set(fu.map(r=>r.fecha))].sort();
+  if($("fd").value&&$("fh").value&&Math.round((D($("fh").value)-D($("fd").value))/864e5)<=31){days=[];for(let d=$("fd").value;d<=$("fh").value;d=addDays(d,1))days.push(d)}else days=days.slice(-14);
+  const kn=$("fk").value||(G==="g"?LOGK:""),km=kpiOf(kn);$("tPP").textContent="Barras por "+(G==="g"?"geólogo":G==="t"?"técnico":"persona")+" y día ("+un+")";
+  $("ppN").innerHTML=pp.length?(km&&km.md?"Meta diaria de "+esc(km.n)+": <b>"+fmt(km.md)+" "+TIPOS[km.t].u+"</b>. ":"")+"Cada gráfico es una persona; las barras son los días"+(km&&km.md?" (verde = cumple la meta del día)":"")+".":(G==="g"?"No hay Logueo geológico de geólogos con estos filtros. Revisa fechas, guardia o que cada geólogo tenga el cargo Geólogo en ☁️ Nube.":"Sin datos para este filtro.");
+  $("ppG").innerHTML=pp.map((p,i)=>'<canvas id="pp'+i+'"></canvas>').join('');
+  pp.forEach((p,i)=>{const m=agg(fu.filter(r=>r.persona===p),"fecha"),v=days.map(d=>m.get(d)||0),col=km&&km.md?v.map(x=>x>=km.md?"#2f7d4f":x>0?"#d9a92e":"#b3392b"):null;rc("v",$("pp"+i),days.map(dm),v,Object.assign({title:p+" · "+fmt(v.reduce((a,b)=>a+b,0))+" "+u,h:220},col?{barColors:col}:{}),p+" por día ("+un+")")})}
  // día
  $("tDia").textContent="Avance por día ("+un+")";const ad=agg(fu,"fecha");let dl=[...ad.keys()].sort();if(!$("fd").value&&!$("fh").value)dl=dl.slice(-21);
  rc("v",$("cDia"),dl.map(d=>dm(d)),dl.map(d=>ad.get(d)),{},"Avance por día ("+un+")");
@@ -1334,8 +1344,10 @@ function renderRes(){
 function matrix(el,rows,key,f){const cols=kpiCols().filter(c=>f.some(r=>r.kpi===c.n));
  if(!cols.length){el.innerHTML='<tr><td>Sin datos para este filtro.</td></tr>';return}
  el.innerHTML='<tr><th>'+(key==="persona"?"Persona":"Sondaje")+'</th>'+cols.map(k=>'<th>'+esc(k.n)+'<br>('+k.u+')</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+esc(r)+'</td>'+cols.map(k=>{const v=sumBy(f,key,r,k.n);return'<td>'+(v?fmt(v):"–")+'</td>'}).join('')+'</tr>').join('')}
-["fs","fp","fd","fh","fu","mw","mk","mper","mdd","fg","fgu","fk"].forEach(i=>$(i).onchange=renderRes);
-$("fk").addEventListener("change",()=>{const k=kpiOf($("fk").value);if(k)$("fu").value=TIPOS[k.t].u;renderRes()});
+["mw","mk","mper","mdd"].forEach(i=>$(i).onchange=renderRes);
+["fs","fp","fd","fh","fu","fgu","fk"].forEach(i=>$(i).addEventListener("change",()=>$("fpend").classList.remove("hide")));
+$("fk").addEventListener("change",()=>{const k=kpiOf($("fk").value);if(k)$("fu").value=TIPOS[k.t].u});
+$("fgo").onclick=()=>{$("fpend").classList.add("hide");renderRes();const t=document.getElementById(RMODE==="p"?"rPerf":"panelC");if(t)setTimeout(()=>t.scrollIntoView({behavior:"smooth",block:"start"}),60);toast("Dashboard actualizado")};
 ["rp","rs"].forEach(i=>$(i).onchange=render);
 $("rf").onchange=render;
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(unlocked&&$("res").classList.contains("on"))renderRes()},200)});
@@ -1601,9 +1613,9 @@ const tKey=p=>p.fecha+(/^N/.test(String(p.turno))?"2":"1");
 const ETAPAS=[["Normalizado",["Normalizado"]],["RQD",["RQD"]],["Logueo",["Logueo geológico"]],["Registro de fotos",["Registro de fotos"]],["Fotografías",["Toma de fotografías"]],["Plaqueo",["Plaqueo"]],["XRF",["XRF"]],["Magsus",["Magsus"]],["IQ Logger",["IQ Logger"]],["Línea de corte",["Línea de corte"]],["Corte y muestreo",["Corte y muestreo"]],["Densidades",["Densidades"]],["Envío",[]]];
 const ESLUG=n=>"st_"+NOR(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z0-9]+/g,"_").toLowerCase();
 function etapas(s,e){const x=S.est[s]||{},base=e&&e.asana?e.asana:(e&&e.perf)||0;
- return ETAPAS.map(([n,ks])=>{let h=0,cod="";S.recs.forEach(r=>{if(r.sondaje===s&&ks.includes(r.kpi)&&r.hasta!==""){if(+r.hasta>=h){h=+r.hasta;if(r.cod)cod=r.cod}}});
+ return ETAPAS.map(([n,ks])=>{let h=0,cod="",last=null;const RL=S.recs.filter(r=>r.sondaje===s&&ks.includes(r.kpi)&&r.hasta!=="");RL.forEach(r=>{if(!last||+r.hasta>+last.hasta||(+r.hasta===+last.hasta&&(r.fecha+(r.hf||""))>(last.fecha+(last.hf||""))))last=r});if(last){h=+last.hasta;cod=last.cod||""}
   const man=n==="Envío"?num(x.env):num(x[ESLUG(n)]);if(man!==null&&man>h)h=man;
-  const fal=base?Math.max(0,Math.round((base-h)*100)/100):null;return{n,h,cod,fal,pc:base?Math.min(1,h/base):null,man:x[ESLUG(n)]||""}})}
+  const fal=base?Math.max(0,Math.round((base-h)*100)/100):null;return{n,h,cod,fal,pc:base?Math.min(1,h/base):null,man:x[ESLUG(n)]||"",last,RL}})}
 function estado(){const M=new Map(),g=s=>{if(!M.has(s))M.set(s,{s,perf:null,prof:null,lastK:"",last:null,asana:0,log:0});return M.get(s)};
  S.perf.forEach(p=>{if(!p.sondaje)return;const e=g(p.sondaje),k=tKey(p);if(p.final!==""&&k>=e.lastK){e.lastK=k;e.last=p;e.perf=+p.final;if(+p.prof)e.prof=+p.prof}});
  S.asana.forEach(a=>{const e=g(a.sondaje);e.asana=Math.max(e.asana,+a.hasta||0)});
@@ -1634,7 +1646,7 @@ function cardHole(s){const e=estado().find(x=>x.s===s)||{s,perf:null,asana:0,log
  const act=new Map();R.forEach(r=>{const k=r.kpi+"|"+r.unidad;act.set(k,(act.get(k)||0)+r.cantidad)});
  const pc=e.perf!=null&&e.prof?Math.round(e.perf/e.prof*100):null,last=P[0];
  let h='<div class="qcard"><div class="row" style="align-items:center"><h3 style="margin:0">'+esc(s)+'</h3><button class="s" data-pdf="'+esc(s)+'" style="flex:0 0 auto;margin:0">📄 Informe PDF</button></div><div class="tiles" style="margin-top:10px">'+[["Perforado",e.perf!=null?fmt(e.perf)+" m":"–"],["Avance",pc!=null?pc+"% de "+fmt(e.prof)+" m":"–"],["En ASANA",e.asana?fmt(e.asana)+" m":"–"],["Falta traer",e.ftraer!=null?fmt(e.ftraer)+" m":"–"],["Logueado",e.log?fmt(e.log)+" m":"–"],["Falta loguear",e.asana?fmt(e.flog)+" m":"–"],["Corescan",e.cs?e.cs+" m":"–"],["Enviado",e.env?e.env+" m":"–"]].map(x=>'<div class="tile"><b style="font-size:19px">'+esc(x[1])+'</b><span>'+x[0]+'</span></div>').join('')+'</div>';
- {const base=e.asana||e.perf||0;h+='<h3>Hasta dónde se quedó cada etapa</h3><p class="mut" style="margin-top:0">Comparado con '+(e.asana?'lo que está en ASANA ('+fmt(e.asana)+' m)':e.perf?'lo perforado ('+fmt(e.perf)+' m)':'— sin perforado ni ASANA')+'. Toca la fila del sondaje en "Estado por sondaje" para corregir.</p>'+(e.et||etapas(s,e)).map(t=>'<div class="mrow"><div class="top"><b>'+esc(t.n)+'</b><span>'+(t.h?'hasta <b>'+fmt(t.h)+' m</b>':'<span class="mut">sin avance</span>')+(t.pc!=null&&t.h?' · '+Math.round(t.pc*100)+'%':'')+'</span></div>'+(base?barHTML(t.pc):'')+((t.cod||(base&&t.h))?'<div class="mut">'+(t.cod?'Último código: <b>'+esc(t.cod)+'</b>'+(base?' · ':''):'')+(base?(t.fal>0?'<span class="badc">Falta '+fmt(t.fal)+' m</span>':'<span class="okc">✅ Al día</span>'):'')+'</div>':'')+'</div>').join('')}
+ {const base=e.asana||e.perf||0;h+='<label style="margin-top:10px">Ver una actividad</label><select class="stSel" data-s="'+esc(s)+'"><option value="">Todas las etapas</option>'+ETAPAS.filter(x=>x[1].length).map(x=>'<option>'+esc(x[0])+'</option>').join('')+'</select><div class="stOut"></div>';h+='<h3>Hasta dónde se quedó cada etapa</h3><p class="mut" style="margin-top:0">Comparado con '+(e.asana?'lo que está en ASANA ('+fmt(e.asana)+' m)':e.perf?'lo perforado ('+fmt(e.perf)+' m)':'— sin perforado ni ASANA')+'. Toca la fila del sondaje en "Estado por sondaje" para corregir.</p>'+(e.et||etapas(s,e)).map(t=>'<div class="mrow"><div class="top"><b>'+esc(t.n)+'</b><span>'+(t.h?'hasta <b>'+fmt(t.h)+' m</b>':'<span class="mut">sin avance</span>')+(t.pc!=null&&t.h?' · '+Math.round(t.pc*100)+'%':'')+'</span></div>'+(base?barHTML(t.pc):'')+((t.cod||(base&&t.h))?'<div class="mut">'+(t.cod?'Último código: <b>'+esc(t.cod)+'</b>'+(base?' · ':''):'')+(base?(t.fal>0?'<span class="badc">Falta '+fmt(t.fal)+' m</span>':'<span class="okc">✅ Al día</span>'):'')+'</div>':'')+(t.last?'<div class="mut">Último (por metraje final): <b>'+esc(t.last.persona)+'</b> · '+dmy(t.last.fecha)+' · '+f2(t.last.desde)+'–'+f2(t.last.hasta)+' m</div>':'')+'</div>').join('')}
  if(e.mina||e.este||e.norte)h+='<p><b>Ubicación:</b> '+[e.mina,e.este?"E "+e.este:"",e.norte?"N "+e.norte:"",e.zona?"Zona "+e.zona:"",e.cota?"Cota "+e.cota+" m":""].filter(Boolean).map(esc).join(" · ")+'</p>';
  h+='<p><b>Estado de logueo:</b> '+(e.estLog==="FALTA"?'<span class="badc">FALTA loguear '+fmt(e.flog)+' m</span>':e.estLog==="AL DÍA"?'<span class="okc">AL DÍA</span>':'sin llegada a ASANA')+(e.obs?'<br><b>Observación:</b> '+esc(e.obs):'')+'</p>';
  if(last)h+='<p><b>Último turno:</b> '+dmy(last.fecha)+' '+esc(last.turno)+' · '+esc(last.ex)+' '+esc(last.maq)+' · '+esc(last.linea)+' de '+f2(last.inicio)+' a '+f2(last.final)+' m (+'+f2(last.total)+' m) · Inc. '+last.inc+'° Az. '+last.az+'°'+(last.obs?'<br><span class="mut">'+esc(last.obs)+'</span>':'')+'</p>';
@@ -1777,6 +1789,14 @@ function shareOrDl(list){const files=list.map(x=>new File([x.b],x.n,{type:x.n.en
  list.forEach((x,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(files[i]);a.download=x.n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},i*400));return Promise.resolve()}
 $("xpdf").onclick=e=>busy(e.target,async()=>shareOrDl([{n:nT(),b:await pdfTotal()}]));
 $("xall").onclick=e=>{if(!need())return;busy(e.target,async()=>{const all=await buildAll(true);await shareOrDl(all);toast(all.length+" archivos listos")})};
+function stDetail(s,n){const e=estado().find(x=>x.s===s),t=(e?e.et:etapas(s,null)).find(x=>x.n===n);if(!t)return"";
+ if(!t.RL.length)return'<div class="qcard" style="margin-top:8px"><b>'+esc(n)+'</b>: aún no hay registros en '+esc(s)+'.</div>';
+ const L=t.RL.slice().sort((a,b)=>(+b.hasta)-(+a.hasta)||b.fecha.localeCompare(a.fecha)),l=t.last,byP=new Map();L.forEach(r=>{const v=byP.get(r.persona)||{m:0,h:0,n:0};v.m+=r.cantidad;v.h=Math.max(v.h,+r.hasta);v.n++;byP.set(r.persona,v)});
+ return'<div class="qcard" style="margin-top:8px"><h3 style="margin-top:0">'+esc(n)+' en '+esc(s)+'</h3><p style="margin:4px 0">El último en registrar, según el <b>metraje final más alto</b>, fue <b>'+esc(l.persona)+'</b> ('+ROLN[role(l.persona)]+'), el '+dmy(l.fecha)+(l.hf?' a las '+esc(l.hf):'')+', tramo <b>'+f2(l.desde)+'–'+f2(l.hasta)+' m</b>'+(l.cod?' · código '+esc(l.cod):'')+(l.guardia?' · Guardia '+esc(l.guardia):'')+'.</p>'+
+ (t.fal!=null?'<p style="margin:4px 0">'+(t.fal>0?'<span class="badc">Falta '+fmt(t.fal)+' m</span>':'<span class="okc">✅ Al día</span>')+'</p>':'')+
+ '<p style="margin:6px 0 2px"><b>Por persona:</b><br>'+[...byP.entries()].sort((a,b)=>b[1].h-a[1].h).map(([p,v])=>esc(p)+': '+fmt(v.m)+' '+(L[0].unidad==="m"?"m":L[0].unidad)+' en '+v.n+' registro'+(v.n>1?'s':'')+' (hasta '+fmt(v.h)+' m)').join('<br>')+'</p>'+
+ '<div class="wrap"><table><tr><th>Fecha</th><th class="l">Persona</th><th>Desde</th><th>Hasta</th>'+(n==="Densidades"?'<th class="l">Código</th>':'')+'</tr>'+L.slice(0,15).map(r=>'<tr><td>'+dm(r.fecha)+'</td><td class="l">'+esc(r.persona)+'</td><td>'+f2(r.desde)+'</td><td><b>'+f2(r.hasta)+'</b></td>'+(n==="Densidades"?'<td class="l">'+esc(r.cod||"")+'</td>':'')+'</tr>').join('')+'</table></div></div>'}
+$("qout").addEventListener("change",e=>{const sel=e.target.closest(".stSel");if(!sel)return;sel.nextElementSibling.innerHTML=sel.value?stDetail(sel.dataset.s,sel.value):""});
 $("qout").addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(!b)return;busy(b,async()=>shareOrDl([{n:"Informe_"+b.dataset.pdf.replace(/\s+/g,"_")+"_"+today()+".pdf",b:await pdfSondaje(b.dataset.pdf)}]))});
 
 /* ---------- centro de sincronización ---------- */
@@ -1818,9 +1838,25 @@ function renderPersona(p){PSEL=p;const el=$("pRes");if(!p){el.innerHTML="";retur
  const aw=agg(Ru,r=>wk(r.fecha)),wl=[...aw.keys()].sort().slice(-8);vbar($("pc2"),wl.map(w=>dm(w)+"\n"+dm(addDays(w,6))),wl.map(w=>aw.get(w)),{title:"Por semana jue–mié ("+un+")"});
  const ak=agg(Ru,"kpi");donut($("pc3"),[...ak.keys()],[...ak.values()],{title:"Por actividad",unit:un});
  const as=[...agg(Ru,"sondaje").entries()].sort((a,b)=>b[1]-a[1]);hbar($("pc4"),as.map(x=>x[0]),as.map(x=>x[1]),{title:"Por sondaje ("+un+")"});
- $("pClose").onclick=()=>{$("pq").value="";renderPersona("")};
+ $("pClose").onclick=()=>{$("pq").value="";renderPersona("");GSHOW=false};
  $("pPdf").onclick=e=>busy(e.target,async()=>shareOrDl([{n:"Avance_"+p.replace(/\s+/g,"_")+"_"+today()+".pdf",b:await pdfPersona(p)}]))}
-$("pqGo").onclick=()=>{const p=findPer($("pq").value);if(!p){toast("No encontré a esa persona");return}$("pq").value=p;renderPersona(p)};
+$("pqGo").onclick=()=>{if(!$("pq").value.trim()){PSEL="";renderGrupo();return}const p=findPer($("pq").value);if(!p){toast("No encontré a esa persona");return}$("pq").value=p;renderPersona(p)};
+let GSHOW=false;
+function grpPeople(){const G=$("fg").value,GU=$("fgu").value,all=[...new Set(S.roster.concat(S.people))];
+ return all.filter(p=>(G?role(p)===G:role(p)!=="s")&&(!GU||(S.perfiles[p]||{}).guardia===GU||S.recs.some(r=>r.persona===p&&r.guardia===GU&&wk(r.fecha)===wk(today()))))}
+function renderGrupo(){GSHOW=true;const G=$("fg").value,el=$("pRes"),P=grpPeople(),nm=G==="g"?"geólogos":G==="t"?"técnicos":"integrantes";
+ if(!P.length){el.innerHTML='<p class="mut">No hay '+nm+' para mostrar. Revisa en ☁️ Nube → Personal el cargo de cada persona.</p>';return}
+ const rows=P.map(p=>{const X=persData(p),M=X.metas.filter(m=>m.ms),pc=M.length?M.reduce((a,m)=>a+Math.min(1.5,m.pw||0),0)/M.length:null,falt=M.filter(m=>m.falta>0);return{p,X,M,pc,falt,atr:M.some(m=>m.w<m.exp)}}).sort((a,b)=>(b.pc||0)-(a.pc||0));
+ const cumple=rows.filter(r=>r.M.length&&!r.falt.length).length,atras=rows.filter(r=>r.atr).length,wN=wk(today()),el7=Math.round((D(today())-D(wN))/864e5)+1;
+ let h='<div class="qcard"><div class="row" style="align-items:center"><h3 style="margin:0">Avance de todos los '+nm+'</h3><button class="s" id="gClose" style="flex:0 0 auto;margin:0">✕ Cerrar</button></div>';
+ h+='<p class="mut" style="margin:4px 0 0">Semana '+wkL(wN)+' · día '+el7+' de 7'+(G==="g"?' · solo Logueo geológico':G==="t"?' · actividades sin Logueo':'')+'. Toca una persona para ver su detalle.</p>';
+ h+='<div class="tiles ptiles" style="margin-top:10px">'+[[nm[0].toUpperCase()+nm.slice(1),rows.length],["Cumplen meta semanal",cumple],["Van atrasados",atras],["Metros esta semana",fmt(rows.reduce((a,r)=>a+r.X.RW.filter(x=>x.unidad==="m"&&(G!=="g"||x.kpi===LOGK)&&(G!=="t"||x.kpi!==LOGK)).reduce((s,x)=>s+x.cantidad,0),0))]].map(x=>'<div class="tile"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'</div>';
+ h+='<canvas id="gpc" style="margin-top:12px"></canvas>';
+ h+='<div class="wrap" style="margin-top:10px"><table><tr><th class="l">Persona</th><th>% meta</th><th class="l">Lo que falta esta semana</th></tr>'+rows.map(r=>'<tr class="clk" data-gp="'+esc(r.p)+'"><td class="l"><b>'+esc(r.p)+'</b><br><span class="mut">'+ROLN[role(r.p)]+'</span></td><td class="'+(r.pc==null?"":r.pc>=1?"ok":r.pc>=.7?"mid":"low")+'">'+(r.pc==null?"–":Math.round(r.pc*100)+"%")+'</td><td class="l" style="white-space:normal;min-width:180px">'+(!r.M.length?'<span class="mut">Sin actividades con meta esta semana</span>':r.falt.length?r.falt.map(m=>esc(m.n)+': <b>'+fmt(m.falta)+' '+m.u+'</b>').join('<br>'):'<span class="okc">✅ Cumplió</span>')+'</td></tr>').join('')+'</table></div></div>';
+ el.innerHTML=h;
+ const cr=rows.filter(r=>r.pc!=null);hbar($("gpc"),cr.map(r=>r.p),cr.map(r=>Math.round(r.pc*100)),{title:"% de la meta semanal por persona",goal:100});
+ $("gClose").onclick=()=>{GSHOW=false;el.innerHTML=""};
+ el.querySelectorAll("[data-gp]").forEach(tr=>tr.onclick=()=>{$("pq").value=tr.dataset.gp;renderPersona(tr.dataset.gp);$("pRes").scrollIntoView({behavior:"smooth",block:"start"})})}
 $("pq").addEventListener("change",()=>$("pqGo").click());
 $("pq").addEventListener("keydown",e=>{if(e.key==="Enter")$("pqGo").click()});
 async function pdfPersona(p){const jsPDF=await pdfLib(),doc=new jsPDF({unit:"mm",format:"a4",compress:true}),X=persData(p),x=S.perfiles[p]||{};
